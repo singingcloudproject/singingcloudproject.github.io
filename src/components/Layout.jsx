@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { LogoMark, BrandIcon } from './Brand.jsx'
 import Companion from './Companion.jsx'
+import ShareButton from './Share.jsx'
 import BlackFriday from './BlackFriday.jsx'
 import { ContactLinks } from './Contact.jsx'
 import { SERVICES } from '../data/services.js'
@@ -104,6 +105,8 @@ function Header() {
             {NAV.map((n) => <NavLink key={n.to} to={n.to} className="xp-nav">{n.label}</NavLink>)}
           </nav>
           <div className="flex items-center gap-1.5">
+            {/* phones: Share sits in the bottom taskbar instead, so the logo keeps its room */}
+            <ShareButton variant="tray" className="!hidden md:!inline-flex" />
             <SoundToggle />
             <button type="button" className="xp-tray-btn !px-3" aria-expanded={open} aria-controls="site-menu" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((v) => !v)}>
               <span className="flex flex-col gap-[5px]" aria-hidden="true">
@@ -130,6 +133,7 @@ function MobileBar() {
         <Link to="/contact" className="xp-start flex-1">Start your project</Link>
         <a className="xp-tray-btn" href={igLink} target="_blank" rel="noopener" aria-label="Message on Instagram"><BrandIcon name="instagram" size={24} /></a>
         <a className="xp-tray-btn" href={tgLink} target="_blank" rel="noopener" aria-label="Message on Telegram"><BrandIcon name="telegram" size={24} /></a>
+        <ShareButton variant="tray" />
       </div>
     </div>
   )
@@ -152,6 +156,7 @@ function Footer() {
         <div>
           <p className="xp-footer-title">Contact</p>
           <ContactLinks className="mt-3 [&_a]:!text-white" />
+          <ShareButton className="mt-5" />
         </div>
       </div>
       <div className="wrap mt-10 text-sm text-white/80">

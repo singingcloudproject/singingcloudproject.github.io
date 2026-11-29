@@ -162,7 +162,7 @@ export default function Hero() {
     if (stage === 'flying') return
     setStage('flying'); setOpenId(null); done()
     whoosh(reduceMotion() ? 0.8 : 2.8)
-    say('Hold on tight!', { sound: false })
+    say(verbs(isTouch()).look, { sound: false })
     const L = look.current
     L.locked = true; L.userMoved = true; L.vel = 0
     const y0 = L.yaw, target = y0 + wrapAngle(MOUNTAIN_YAW - y0), p0 = L.pitch
@@ -192,7 +192,8 @@ export default function Hero() {
           L.locked = false; L.zoom = land; L.spin = 0 // the menu clouds stay in view at the mountain
           setFx({ haze: 0, lines: 0 })
           setStage('mountain')
-          setTimeout(() => say(`Psst... ${verbs(isTouch()).act} a cloud and see what I do.`), 400)
+          // waits so the "look all around" line from the Yes click stays up long enough to read
+          setTimeout(() => say(`Psst... ${verbs(isTouch()).act} a cloud and see what I do.`), reduced ? 4500 : 3500)
           return
         }
       }
@@ -226,13 +227,6 @@ export default function Hero() {
       say('Now tilt and turn your phone to look around.', { sound: false })
     } catch { setGyro('denied') }
   }
-
-  // as soon as the 360° scene is in, the companion explains how to explore it (then its balloon fades by itself)
-  useEffect(() => {
-    if (stage !== 'ask' || failed) return
-    const t = setTimeout(() => { const w = verbs(isTouch()); say(`${w.look} ${w.act} a cloud to step inside.`, { sound: false }) }, 700)
-    return () => clearTimeout(t)
-  }, [stage, failed])
 
   // hide the "drag to look" hint once the visitor has moved the view
   useEffect(() => {

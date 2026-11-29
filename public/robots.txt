@@ -1,3 +1,5 @@
+# Every search engine is welcome: Google, Bing (also powers Yahoo, DuckDuckGo and Ecosia),
+# Yandex, Baidu, Brave, Naver, Seznam and others all follow the "*" rule below.
 User-agent: *
 Allow: /
 

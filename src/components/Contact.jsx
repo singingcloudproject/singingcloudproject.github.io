@@ -89,7 +89,8 @@ export function ContactLinks({ className = '' }) {
   )
 }
 
-export function ContactSection({ service, title = 'Let’s make something unforgettable.' }) {
+export function ContactSection({ service, title = 'Let’s make something unforgettable.', headingLevel = 2 }) {
+  const H = headingLevel === 1 ? 'h1' : 'h2'
   return (
     <section id="contact" className="relative py-20 sm:py-28" aria-labelledby="contact-title">
       <div className="wrap">
@@ -97,7 +98,7 @@ export function ContactSection({ service, title = 'Let’s make something unforg
           <XpWindow title="New Message - Singing Cloud Project" bodyClassName="grid gap-10 p-5 sm:p-8 lg:grid-cols-[1fr_1.15fr] lg:gap-14">
             <div>
               <p className="xp-kicker">Start your project</p>
-              <h2 id="contact-title" className="pixel mt-3 text-4xl leading-tight text-[#003399] sm:text-5xl">{title}</h2>
+              <H id="contact-title" className="pixel mt-3 text-4xl leading-tight text-[#003399] sm:text-5xl">{title}</H>
               <p className="mt-4 max-w-md text-[17px] text-[#222]">Tell me what you have in mind. I’ll reply with ideas and the next steps. The first chat is free.</p>
               <DirectButtons className="mt-6" />
               <ContactLinks className="mt-6" />

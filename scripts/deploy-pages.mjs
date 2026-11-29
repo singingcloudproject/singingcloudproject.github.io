@@ -29,3 +29,4 @@ run(`git -c user.name="${name}" -c user.email="${email}" commit -q -m "Publish s
 run('git push -q origin main', tmp)
 fs.rmSync(tmp, { recursive: true, force: true })
 console.log('\nPublished. Live in about a minute: https://singingcloudproject.com/')
+console.log('In 2 minutes, run  npm run indexnow  to tell Bing, Yandex and the others about the update.')

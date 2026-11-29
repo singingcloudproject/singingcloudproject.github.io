@@ -57,3 +57,10 @@ This builds the site and puts it on GitHub Pages (account **singingcloudproject*
 1. Put your phone video (9:16) in `media-source/hero/` named `vertical` (for example `vertical.mp4` or `vertical.mov`), and your laptop video (16:9) there named `horizontal`.
 2. Run `npm run hero`. It trims to 12 seconds, removes sound, and makes small MP4 + WebM copies and a poster image in `public/media/hero/`.
 3. Publish with `npm run deploy`. If a file is missing, a placeholder is used instead.
+
+## Search engines (SEO)
+
+- **Every page** gets real text, its own title/description, social-share tags and structured data at build time (`scripts/prerender-routes.mjs`). The build stops with a clear message if a title is over 60 characters, a description over 160, or a page has no single H1.
+- **Ownership codes** for Bing, Yandex and Google: open `index.html`, find `SEARCH ENGINE OWNERSHIP CODES`, paste your code over the placeholder and move that line above the comment. Then publish.
+- **IndexNow** (instantly tells Bing, Yandex, Seznam, Naver and others about changes): about 2 minutes after `npm run deploy`, run `npm run indexnow`. Keep the key file `public/30d5bd83795cf4a72634525df0fcc40e.txt`.
+- Test the no-WebGL hero with `?nogl` at the end of the address.

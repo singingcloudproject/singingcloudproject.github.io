@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "media": "node scripts/optimize-media.mjs",
     "deploy": "node scripts/deploy-pages.mjs",
+    "indexnow": "node scripts/indexnow.mjs",
     "capture": "node scripts/capture-site.mjs"
   },
   "dependencies": {

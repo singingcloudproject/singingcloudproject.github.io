@@ -130,7 +130,7 @@ function Process() {
 }
 
 export default function Home() {
-  useMeta(null, 'Singing Cloud Project builds websites with SEO, automations and AI assistants, and product ads: storyboards, AI product photos and videos and ad campaigns.')
+  useMeta(null, 'Singing Cloud Project builds websites with SEO, automations and AI assistants, and product ads: storyboards, AI product photos, videos and ad campaigns.')
   return (
     <>
       <Hero />

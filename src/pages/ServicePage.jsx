@@ -47,7 +47,7 @@ function AutomationFlow() {
 export default function ServicePage() {
   const { slug } = useParams()
   const s = serviceBySlug(slug)
-  useMeta(s?.name, s ? `${s.headline} ${s.intro}` : undefined)
+  useMeta(s?.name, s ? `${s.name}: ${s.pitch}` : undefined)
   if (!s) return <Navigate to="/" replace />
   if (s.slug !== slug) return <Navigate to={`/services/${s.slug}`} replace />
   const work = PORTFOLIO.filter((p) => p.services.includes(s.id) && p.category !== 'websites')

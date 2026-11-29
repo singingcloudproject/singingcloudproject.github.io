@@ -25,13 +25,22 @@
   --ease-in-out-soft: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-html { background: #2a63c9; color-scheme: light; -webkit-text-size-adjust: 100%; overflow-x: clip; }
+html { background: #2a63c9; color-scheme: light; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: hidden; overflow-x: clip; }
 body {
   margin: 0; color: var(--color-ink); min-height: 100vh;
   background: linear-gradient(180deg, #2f6fd6 0%, #4f8ee8 30%, #3b78dd 70%, #2558bd 100%);
   font-family: var(--font-sans); font-size: 16px; line-height: 1.55;
-  -webkit-font-smoothing: antialiased; overflow-x: clip;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden; overflow-x: clip; /* hidden: for browsers older than Safari 16 */
+  -webkit-tap-highlight-color: transparent;
 }
+
+/* Hero height: full screen without the phone's address bar jumping it around (svh), with a fallback for older browsers */
+.hero-h { height: 100vh; }
+@supports (height: 100svh) { .hero-h { height: 100svh; } }
+
+/* Notched phones (landscape iPhone): keep content clear of the notch and the home bar */
+.xp-header { padding-top: env(safe-area-inset-top); }
+.companion { margin-left: env(safe-area-inset-left); }
 ::selection { background: #316ac5; color: #fff; }
 @layer base {
   img, video { max-width: 100%; display: block; }
@@ -50,8 +59,8 @@ body {
 }
 
 @layer components {
-.wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: 16px; }
-@media (min-width: 768px) { .wrap { padding-inline: 40px; } }
+.wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
+@media (min-width: 768px) { .wrap { padding-inline: max(40px, env(safe-area-inset-left)) max(40px, env(safe-area-inset-right)); } }
 
 .pixel, .display { font-family: var(--font-display); font-weight: 400; letter-spacing: 0.01em; line-height: 1.05; }
 .kicker, .xp-kicker { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 700; }
@@ -79,7 +88,10 @@ body {
   position: relative; display: block; width: 22px; height: 22px; padding: 0; border: 1px solid #fff; border-radius: 3px;
   background: linear-gradient(135deg, #3c8cff 0%, #2267ef 45%, #1a4fd0 100%); box-shadow: inset -1px -1px 2px rgba(0, 0, 60, 0.35);
 }
-button.xp-ctl:hover { filter: brightness(1.15); }
+button.xp-hit { display: block; margin: -11px; padding: 11px; border: 0; background: none; position: relative; z-index: 1; }
+button.xp-hit:hover .xp-ctl { filter: brightness(1.15); }
+button.xp-hit:focus-visible { outline: none; }
+button.xp-hit:focus-visible .xp-ctl { outline: 2px dotted #fff; outline-offset: 1px; }
 .xp-ctl.xp-close { background: linear-gradient(135deg, #f19a7d 0%, #e45c39 40%, #c63a17 100%); }
 .xp-ctl::before, .xp-ctl::after { content: ''; position: absolute; background: #fff; }
 .xp-min::before { left: 5px; bottom: 5px; width: 8px; height: 3px; }
@@ -108,7 +120,7 @@ button.xp-ctl:hover { filter: brightness(1.15); }
 .xp-btn:hover, .btn:hover { box-shadow: inset 0 0 0 1px #fbd37a, inset 0 -2px 0 #e5a01a, inset 0 2px 0 #ffefc6; }
 .xp-btn:active, .btn:active { background: linear-gradient(180deg, #d8d0c4 0%, #e5e2d6 50%, #f0eee6 100%); }
 .xp-btn-default, .btn-primary { box-shadow: inset 0 0 0 1px #9dbaf3, inset 0 -2px 0 #6c96e6; font-weight: 700; }
-.xp-btn-lg, .btn { min-height: 42px; padding: 0 18px; font-size: 15px; }
+.xp-btn-lg, .btn { min-height: 44px; padding: 0 18px; font-size: 15px; }
 .xp-btn[disabled] { color: #000 !important; opacity: 1; }
 .btn-ghost { font-weight: 400; }
 
@@ -133,7 +145,7 @@ button.xp-ctl:hover { filter: brightness(1.15); }
 .xp-nav { padding: 7px 12px; border-radius: 3px; font-size: 14px; font-weight: 700; color: #fff; text-decoration: none; }
 .xp-nav:hover { background: rgba(255, 255, 255, 0.18); }
 .xp-tray-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; height: 40px; padding: 0 10px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; height: 44px; padding: 0 10px;
   border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 4px; background: rgba(255, 255, 255, 0.14); color: #fff;
 }
 .xp-tray-btn:hover { background: rgba(255, 255, 255, 0.26); }
@@ -166,7 +178,7 @@ button.xp-ctl:hover { filter: brightness(1.15); }
 .xp-balloon { position: absolute; padding: 10px 12px; background: #ffffe1; color: #000; border: 1px solid #000; border-radius: 8px; font-size: 15px; line-height: 1.4; box-shadow: 2px 3px 10px rgba(0, 0, 0, 0.3); }
 .xp-balloon::after { content: ''; position: absolute; left: 34px; bottom: -11px; width: 18px; height: 11px; background: #ffffe1; clip-path: polygon(0 0, 100% 0, 0 100%); }
 .xp-balloon::before { content: ''; position: absolute; left: 33px; bottom: -13px; width: 20px; height: 13px; background: #000; clip-path: polygon(0 0, 100% 0, 0 100%); }
-.xp-balloon-close { position: absolute; top: 3px; right: 4px; width: 26px; height: 26px; border: 0; background: transparent; font-size: 20px; line-height: 1; color: #000; }
+.xp-balloon-close { position: absolute; top: -4px; right: -4px; width: 44px; height: 44px; border: 0; background: transparent; font-size: 20px; line-height: 1; color: #000; }
 .xp-tooltip { padding: 5px 10px; background: #ffffe1; color: #000; border: 1px solid #000; font-size: 14px; box-shadow: 1px 2px 6px rgba(0, 0, 0, 0.3); text-align: center; }
 .bf-chip { padding: 9px 12px; background: #ffffe1; color: #000; border: 1px solid #000; border-radius: 4px; font-size: 14px; box-shadow: 2px 3px 10px rgba(0, 0, 0, 0.3); }
 

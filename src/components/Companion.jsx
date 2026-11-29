@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
+import { AnimatePresence, motion } from 'framer-motion'
+import { isTouch, useTouch, verbs } from '../lib/input.js'
 import { chime } from '../lib/sound.js'
 
 /* The little singing cloud that travels with the visitor and talks in XP-style balloon tips. */
@@ -10,11 +12,11 @@ export function say(text, { sound = true } = {}) {
   window.dispatchEvent(new CustomEvent(EVENT, { detail: { text, sound } }))
 }
 
+// (the home page line comes from the hero, once the 360° scene has loaded)
 const ROUTE_LINES = [
-  [/^\/$/, 'Hi! I’m your cloud guide. Say “Yes” and I’ll fly you to the mountain.'],
-  [/^\/services\//, 'This is one of the three things I do best. Like it? Send me a message below.'],
-  [/^\/work/, 'Everything here was made in the clouds. Tap any piece to see it big.'],
-  [/^\/contact/, 'Write me a few lines. I’ll make sure it reaches the studio.'],
+  [/^\/services\//, () => 'This is one of the three things I do best. Like it? Send me a message below.'],
+  [/^\/work/, (act) => `Everything here was made in the clouds. ${act} any piece to see it big.`],
+  [/^\/contact/, () => 'Write me a few lines. I’ll make sure it reaches the studio.'],
 ]
 
 export default function Companion() {
@@ -22,6 +24,7 @@ export default function Companion() {
   const [text, setText] = useState('')
   const [open, setOpen] = useState(false)
   const timer = useRef()
+  const v = verbs(useTouch())
 
   const show = (t, sound = true) => {
     setText(t); setOpen(true)
@@ -39,7 +42,7 @@ export default function Companion() {
   useEffect(() => {
     const line = ROUTE_LINES.find(([re]) => re.test(pathname))?.[1]
     if (!line) return
-    const t = setTimeout(() => show(line, false), pathname === '/' ? 900 : 700)
+    const t = setTimeout(() => show(line(verbs(isTouch()).act), false), pathname === '/' ? 900 : 700)
     return () => clearTimeout(t)
   }, [pathname])
 
@@ -50,7 +53,7 @@ export default function Companion() {
     if (!el) return
     let said = false
     const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !said) { said = true; show('These three are what I build. Tap one to see more.', false) }
+      if (e.isIntersecting && !said) { said = true; show(`These three are what I build. ${verbs(isTouch()).act} one to see more.`, false) }
     }, { threshold: 0.35 })
     io.observe(el)
     return () => io.disconnect()
@@ -58,14 +61,20 @@ export default function Companion() {
 
   return (
     <div className="companion pointer-events-none fixed bottom-[92px] left-3 z-[45] md:bottom-6 md:left-6">
-      {open && text && (
-        <div className="xp-balloon pointer-events-auto absolute bottom-[62px] left-1 w-[min(78vw,290px)] md:bottom-[96px]" role="status" aria-live="polite">
-          <button type="button" className="xp-balloon-close" aria-label="Close tip" onClick={() => setOpen(false)}>×</button>
-          <p className="pr-5">{text}</p>
-        </div>
-      )}
-      <button type="button" className="companion-cloud pointer-events-auto block" aria-label="Your cloud guide. Tap for a tip."
-        onClick={() => (open ? setOpen(false) : show(text || 'Psst, tap a cloud to see what I build.'))}>
+      {/* the live region stays in the page so screen readers hear every new line */}
+      <div role="status" aria-live="polite" className="absolute bottom-[62px] left-1 w-[min(78vw,290px)] md:bottom-[96px]">
+        <AnimatePresence>
+          {open && text && (
+            <motion.div key={text} className="xp-balloon pointer-events-none !relative" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, transition: { duration: 0.6 } }} transition={{ duration: 0.25 }}>
+              <button type="button" className="xp-balloon-close pointer-events-auto" aria-label="Close tip" onClick={() => setOpen(false)}>×</button>
+              <p className="pr-8">{text}</p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+      <button type="button" className="companion-cloud pointer-events-auto block" aria-label={`Your cloud guide. ${v.act} for a tip.`}
+        onClick={() => (open ? setOpen(false) : show(text || `Psst... ${v.act} a cloud and see what I do.`))}>
         <img src="/media/ui/companion.webp" alt="" width="104" height="70" className="h-auto w-[62px] md:w-[104px]" draggable="false" />
       </button>
     </div>

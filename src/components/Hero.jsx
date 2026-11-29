@@ -5,6 +5,7 @@ import { XpWindow, XpProgress } from './Xp.jsx'
 import { say } from './Companion.jsx'
 import { SERVICES } from '../data/services.js'
 import { ding, whoosh } from '../lib/sound.js'
+import { isTouch, useTouch, verbs } from '../lib/input.js'
 
 /*
   Home hero:
@@ -44,7 +45,6 @@ function useTall() {
 }
 
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
-const isTouch = () => matchMedia('(pointer: coarse)').matches
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
 const easeIn = (t) => t * t * t
 const easeOut = (t) => 1 - (1 - t) ** 3
@@ -98,6 +98,8 @@ export default function Hero() {
   const section = useRef()
   const shown = useRef(performance.now())
   const tall = useTall()
+  const touch = useTouch()
+  const v = verbs(touch)
 
   useEffect(() => { look.current.reduced = reduceMotion() }, [])
 
@@ -164,7 +166,7 @@ export default function Hero() {
     const L = look.current
     L.locked = true; L.userMoved = true; L.vel = 0
     const y0 = L.yaw, target = y0 + wrapAngle(MOUNTAIN_YAW - y0), p0 = L.pitch
-    const land = isTouch() && innerWidth < innerHeight ? 0.88 : 1
+    const land = touch && innerWidth < innerHeight ? 0.88 : 1
     const reduced = reduceMotion()
     const T1 = reduced ? 350 : 2100, T2 = reduced ? 350 : 900
     let start = performance.now(), phase = 1, raf
@@ -190,7 +192,7 @@ export default function Hero() {
           L.locked = false; L.zoom = land; L.spin = 0 // the menu clouds stay in view at the mountain
           setFx({ haze: 0, lines: 0 })
           setStage('mountain')
-          setTimeout(() => say('Psst, tap a cloud to see what I build.'), 400)
+          setTimeout(() => say(`Psst... ${verbs(isTouch()).act} a cloud and see what I do.`), 400)
           return
         }
       }
@@ -225,6 +227,13 @@ export default function Hero() {
     } catch { setGyro('denied') }
   }
 
+  // as soon as the 360° scene is in, the companion explains how to explore it (then its balloon fades by itself)
+  useEffect(() => {
+    if (stage !== 'ask' || failed) return
+    const t = setTimeout(() => { const w = verbs(isTouch()); say(`${w.look} ${w.act} a cloud to step inside.`, { sound: false }) }, 700)
+    return () => clearTimeout(t)
+  }, [stage, failed])
+
   // hide the "drag to look" hint once the visitor has moved the view
   useEffect(() => {
     if (moved) return
@@ -241,7 +250,7 @@ export default function Hero() {
   const pct = Math.round(shownPct * 100)
 
   return (
-    <section ref={section} className="hero relative h-[100svh] min-h-[560px] w-full overflow-hidden bg-[#5b8fe0]" aria-label="Welcome to Singing Cloud Project">
+    <section ref={section} className="hero hero-h relative min-h-[560px] w-full overflow-hidden bg-[#5b8fe0]" aria-label="Welcome to Singing Cloud Project">
       <h1 className="sr-only">Singing Cloud Project: websites & SEO, automation & AI assistants, and product ads</h1>
 
       <Pano scene={current} look={look} hotspots={spots} onProgress={onProgress} onFail={onFail}
@@ -270,7 +279,7 @@ export default function Hero() {
       {/* SingingCloud.exe */}
       {(stage === 'boot' || stage === 'ask') && (
         <div className="absolute inset-0 z-20 flex items-center justify-center px-4">
-          <XpWindow title="SingingCloud.exe" as="div" role="dialog" aria-modal="false" aria-labelledby="exe-msg"
+          <XpWindow title="SingingCloud.exe" titleId="exe-title" as="div" role="dialog" aria-modal="false"
             className={`exe-dialog w-full max-w-[460px] ${stage === 'ask' ? 'exe-pop' : ''}`} bodyClassName="p-4 sm:p-5">
             {stage === 'boot' ? (
               <div aria-live="polite">
@@ -300,13 +309,13 @@ export default function Hero() {
 
       {/* Controls after the dialog */}
       {(stage === 'desk' || stage === 'mountain') && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-[96px] z-20 flex flex-col items-center gap-3 px-4 md:bottom-8">
+        <div className="pointer-events-none absolute inset-x-0 bottom-[96px] z-20 flex flex-col items-center gap-3 px-4 md:bottom-[max(2rem,env(safe-area-inset-bottom))]">
           {!moved && !failed && (
-            <p className="xp-tooltip">{isTouch() ? 'Swipe sideways to look around' : 'Drag to look around'}{stage === 'mountain' ? ' · tap a cloud to open it' : ''}</p>
+            <p id="hero-howto" className="xp-tooltip">{v.look}{stage === 'mountain' ? ` ${v.act} a cloud to open it.` : ''}</p>
           )}
           <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2">
             {stage === 'desk' && <button type="button" className="xp-btn xp-btn-lg xp-btn-default" onClick={fly}>Fly to the mountain</button>}
-            {isTouch() && gyro === 'off' && !failed && <button type="button" className="xp-btn xp-btn-lg" onClick={turnOnGyro}>Tilt to look</button>}
+            {touch && gyro === 'off' && !failed && <button type="button" className="xp-btn xp-btn-lg" onClick={turnOnGyro}>Tilt to look</button>}
             <button type="button" className="xp-btn xp-btn-lg" onClick={skip}>Services <span aria-hidden="true">↓</span></button>
           </div>
         </div>

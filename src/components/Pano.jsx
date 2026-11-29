@@ -247,7 +247,8 @@ export default function Pano({ scene, look, hotspots = [], onProgress, onFail, i
     }
     const up = () => { if (drag) { look.current.dragging = false; drag = null } }
     const key = (e) => {
-      const step = { ArrowLeft: -0.12, ArrowRight: 0.12 }[e.key]
+      const step = { ArrowLeft: -0.12, ArrowRight: 0.12 }[e.key], tilt = { ArrowUp: -0.08, ArrowDown: 0.08 }[e.key]
+      if (tilt) { look.current.pitch += tilt; look.current.userMoved = true; look.current.lastTouch = performance.now(); e.preventDefault() }
       if (step) { look.current.yaw += step; look.current.userMoved = true; look.current.lastTouch = performance.now(); e.preventDefault() }
     }
     el.addEventListener('pointerdown', down)
@@ -267,7 +268,7 @@ export default function Pano({ scene, look, hotspots = [], onProgress, onFail, i
   return (
     <div ref={wrap} className={`absolute inset-0 select-none overflow-hidden ${className}`} style={{ touchAction: 'pan-y' }}
       tabIndex={interactive ? 0 : undefined} role={interactive ? 'application' : undefined}
-      aria-label={interactive ? '360 degree view. Drag, swipe sideways or use the arrow keys to look around.' : undefined}>
+      aria-label={interactive ? '360 degree view. Drag, swipe sideways or use the arrow keys to look all around. Press Tab to reach the clouds, then Enter to open one.' : undefined}>
       <canvas ref={canvas} className="absolute inset-0 h-full w-full" style={{ display: mode === 'gl' ? 'block' : 'none' }} />
       {mode === 'css' && <div ref={css} className="absolute inset-0" style={{ backgroundRepeat: 'repeat-x', backgroundColor: `rgb(${scene.sky.map((c) => Math.round(c * 255)).join(',')})` }} />}
       {hotspots.map((hs) => (

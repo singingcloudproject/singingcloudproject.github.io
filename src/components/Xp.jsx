@@ -38,8 +38,9 @@ export function XpWindow({ title, children, onClose, onMinimize, draggable = fal
       <div className={`xp-titlebar ${draggable ? 'cursor-move touch-none' : ''}`}>
         <span id={titleId} className="xp-title">{title}</span>
         <span className="xp-controls">
-          {onMinimize && <button type="button" className="xp-ctl xp-min" aria-label="Minimise" onClick={onMinimize} />}
-          {onClose && <button type="button" className="xp-ctl xp-close" aria-label="Close" onClick={onClose} />}
+          {/* the button is a 44px touch target around the small XP square */}
+          {onMinimize && <button type="button" className="xp-hit" aria-label="Minimise" onClick={onMinimize}><span className="xp-ctl xp-min" aria-hidden="true" /></button>}
+          {onClose && <button type="button" className="xp-hit" aria-label="Close" onClick={onClose}><span className="xp-ctl xp-close" aria-hidden="true" /></button>}
           {!onClose && !onMinimize && <><span className="xp-ctl xp-min" aria-hidden="true" /><span className="xp-ctl xp-max" aria-hidden="true" /><span className="xp-ctl xp-close" aria-hidden="true" /></>}
         </span>
       </div>

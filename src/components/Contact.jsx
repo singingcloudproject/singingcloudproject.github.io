@@ -1,30 +1,27 @@
 import { useState } from 'react'
 import { m as motion } from 'framer-motion'
-import { SITE, CONTACTS, igLink, tgLink, waLink } from '../config/site.js'
+import { SITE, CONTACTS, tgLink, callLink } from '../config/site.js'
 import { BrandIcon } from './Brand.jsx'
 import { XpWindow } from './Xp.jsx'
 import { reveal } from '../lib/motion.js'
 import { track } from '../lib/analytics.js'
 import { useI18n } from '../i18n.jsx'
 
-// Quick message buttons: WhatsApp (once the number is set), Instagram DM and Telegram.
+// Quick message buttons. English pages: "Book a free call" (WhatsApp) first, Telegram second.
+// Russian pages: Telegram first, then the WhatsApp call button.
 export function DirectButtons({ className = '', compact = false }) {
-  const { t } = useI18n()
-  return (
-    <div className={`flex flex-wrap gap-3 ${className}`}>
-      {waLink && (
-        <a className="xp-btn xp-btn-lg" href={waLink} target="_blank" rel="noopener">
-          <BrandIcon name="whatsapp" size={20} /> WhatsApp
-        </a>
-      )}
-      <a className="xp-btn xp-btn-lg" href={igLink} target="_blank" rel="noopener">
-        <BrandIcon name="instagram" size={20} /> {compact ? 'Instagram' : t.contact.ig}
-      </a>
-      <a className="xp-btn xp-btn-lg" href={tgLink} target="_blank" rel="noopener">
-        <BrandIcon name="telegram" size={20} /> {compact ? 'Telegram' : t.contact.tg}
-      </a>
-    </div>
+  const { t, lang } = useI18n()
+  const call = (
+    <a key="wa" className={`xp-btn xp-btn-lg ${lang === 'en' ? 'xp-btn-default' : ''}`} href={callLink(lang)} target="_blank" rel="noopener">
+      <BrandIcon name="whatsapp" size={20} /> {t.contact.call}
+    </a>
   )
+  const tg = (
+    <a key="tg" className={`xp-btn xp-btn-lg ${lang === 'ru' ? 'xp-btn-default' : ''}`} href={tgLink} target="_blank" rel="noopener">
+      <BrandIcon name="telegram" size={20} /> {compact ? 'Telegram' : t.contact.tg}
+    </a>
+  )
+  return <div className={`flex flex-wrap gap-3 ${className}`}>{lang === 'ru' ? [tg, call] : [call, tg]}</div>
 }
 
 /** The Formspree form. `check` turns it into the free website check request. */

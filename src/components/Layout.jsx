@@ -6,7 +6,7 @@ import Companion from './Companion.jsx'
 import ShareButton from './Share.jsx'
 import BlackFriday from './BlackFriday.jsx'
 import { ContactLinks } from './Contact.jsx'
-import { SITE, CONTACTS, igLink, tgLink, waLink } from '../config/site.js'
+import { SITE, CONTACTS, tgLink, callLink } from '../config/site.js'
 import { altPath } from '../data/routes.js'
 import { setSound, onSoundChange, soundOn } from '../lib/sound.js'
 import { useI18n } from '../i18n.jsx'
@@ -129,6 +129,7 @@ function Header() {
           <div className="flex items-center gap-1.5">
             {/* phones: the language switch lives in the menu and the footer, so the logo keeps its room */}
             <LangSwitch className="xp-tray-btn !hidden !px-2.5 text-[13px] font-bold text-white sm:!inline-flex" />
+            <a href={tgLink} target="_blank" rel="noopener" className="xp-tray-btn !hidden sm:!inline-flex" aria-label={t.bar.channel} title={t.bar.channel}><BrandIcon name="telegram" size={22} /></a>
             {/* phones: Share sits in the bottom taskbar instead, so the logo keeps its room */}
             <ShareButton variant="tray" className="!hidden md:!inline-flex" />
             <SoundToggle />
@@ -147,19 +148,18 @@ function Header() {
   )
 }
 
-// Thumb-friendly XP taskbar on phones: message me + WhatsApp (or Instagram) + Telegram + share
+// Thumb-friendly XP taskbar on phones. English: book a call (WhatsApp) + Telegram. Russian: Telegram + WhatsApp.
 function MobileBar() {
-  const { t, p } = useI18n()
+  const { t, p, lang } = useI18n()
   const { pathname } = useLocation()
   if (pathname.replace(/\/$/, '') === p.contact().replace(/\/$/, '')) return null
+  const wa = <a key="wa" className="xp-tray-btn" href={callLink(lang)} target="_blank" rel="noopener" aria-label={t.bar.wa}><BrandIcon name="whatsapp" size={24} /></a>
+  const tg = <a key="tg" className="xp-tray-btn" href={tgLink} target="_blank" rel="noopener" aria-label={t.bar.tg}><BrandIcon name="telegram" size={24} /></a>
   return (
     <div className="xp-taskbar fixed inset-x-0 bottom-0 z-30 px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 md:hidden">
       <div className="flex items-center gap-2">
-        <Link to={p.contact()} className="xp-start flex-1">{t.bar.message}</Link>
-        {waLink
-          ? <a className="xp-tray-btn" href={waLink} target="_blank" rel="noopener" aria-label={t.bar.wa}><BrandIcon name="whatsapp" size={24} /></a>
-          : <a className="xp-tray-btn" href={igLink} target="_blank" rel="noopener" aria-label={t.bar.ig}><BrandIcon name="instagram" size={24} /></a>}
-        <a className="xp-tray-btn" href={tgLink} target="_blank" rel="noopener" aria-label={t.bar.tg}><BrandIcon name="telegram" size={24} /></a>
+        <a href={lang === 'ru' ? tgLink : callLink(lang)} target="_blank" rel="noopener" className="xp-start flex-1">{lang === 'ru' ? t.bar.tg : t.contact.call}</a>
+        {lang === 'ru' ? [wa] : [tg]}
         <ShareButton variant="tray" />
       </div>
     </div>

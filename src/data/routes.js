@@ -16,7 +16,7 @@ export const CONTENT = {
 export const BRAND = 'Singing Cloud Project'
 export const HOME_META = {
   en: { title: `Websites That Sell & Product Ads · ${BRAND}`, description: 'Websites that rank on Google and turn visitors into enquiries, plus product ads: AI product photos, videos and storyboards. Free website check.' },
-  ru: { title: `Создание сайтов, которые продают · ${BRAND}`, description: 'Создание сайтов, которые находят в Яндексе и Google и которые приносят заявки, и реклама товаров: ИИ-фото и видео. Бесплатная проверка сайта.' },
+  ru: { title: `Сайт под ключ, который продаёт · ${BRAND}`, description: 'Сайт под ключ для бизнеса: находят в Яндексе и Google, приносит заявки. Цены в рублях, оплата картой российского банка. Бесплатная проверка сайта.' },
 }
 
 const pre = (lang) => (lang === 'ru' ? '/ru' : '')
@@ -44,6 +44,9 @@ export const ROUTES = ['en', 'ru'].flatMap((lang) => {
     ...(lang === 'en' ? [{ lang, kind: 'work', key: 'work', path: PATH.work() }] : []),
   ]
 })
+
+// Addresses that moved: the build writes a redirect page for each, the app navigates
+export const OLD_PATHS = { '/ru/sozdanie-saytov-moskva/': '/ru/sayt-pod-klyuch-moskva/' }
 
 const norm = (p) => (p.endsWith('/') ? p : `${p}/`)
 /** The same page in the other language (or that language's home page). */

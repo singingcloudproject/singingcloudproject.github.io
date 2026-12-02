@@ -9,9 +9,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { OLD_SLUGS } from '../src/data/services.js'
-import { ROUTES, CONTENT, PATH, HOME_META, BRAND, twins } from '../src/data/routes.js'
+import { ROUTES, CONTENT, PATH, HOME_META, BRAND, twins, OLD_PATHS } from '../src/data/routes.js'
 import { linkParts } from '../src/data/posts.js'
-import { SITE as CFG, CONTACTS, PRICES, priceText } from '../src/config/site.js'
+import { SITE as CFG, CONTACTS, PRICES, priceText, money } from '../src/config/site.js'
 
 const SITE = 'https://singingcloudproject.com'
 const DIST = path.resolve(import.meta.dirname, '..', 'dist')
@@ -32,7 +32,7 @@ const L = {
     refer: (r) => `Refer a client and get ${r}`, referP: (r) => `For every referred project that goes ahead, you get ${r}.`, fromBlog: 'From the blog',
     blogTitle: 'Blog: Websites, SEO and Product Ads', blogDesc: 'Plain-English articles on websites that sell, SEO, landing pages and product ads for small businesses and product brands.', blogH1: 'Websites that sell: notes for small businesses',
     checkPageTitle: 'Free Website Check', checkDesc: 'Send me your website and I’ll review it the way a buyer would, then send you 3 specific fixes that would bring more enquiries. Free, no obligation.',
-    contactTitle: 'Contact', contactDesc: 'Start your project with Singing Cloud Project: send a message, write on Instagram or Telegram, or email. The first chat is free.', contactH1: 'Ready for a website that sells?',
+    contactTitle: 'Contact', contactDesc: 'Start your project with Singing Cloud Project: book a free call on WhatsApp, message on Telegram, or email. The first chat is free.', contactH1: 'Ready for a website that sells?',
     contactP: 'Tell me about your business and what you want more of: orders, bookings or enquiries. The first chat is free.', send: 'Send me your website',
     workTitle: 'Work', workDesc: 'Live website demos, AI product videos, product photos and ad campaigns made by Singing Cloud Project.', workH1: 'The work',
     locale: 'en_US',
@@ -43,12 +43,12 @@ const L = {
     check: 'Бесплатная проверка сайта', message: 'Написать мне', checkTitle: 'Бесплатная проверка сайта: я посмотрю сайт и пришлю 3 правки',
     included: 'Что входит', related: 'Похожие услуги', problems: 'Что отнимает у вас клиентов и как я это исправляю', faq: 'Частые вопросы',
     prices: 'Цены (от)', demos: 'Живые примеры', demo: 'Открыть демо ювелирного бутика', ready: 'Готовы увидеть мой сайт?',
-    sub: 'Я создаю сайты, которые продают, и рекламу товаров, которая приводит на них покупателей.', h1: `${BRAND}: создание сайтов, которые продают, SEO и реклама товаров`,
-    pitchH: 'Больше продаж и заявок с сайта, который продаёт каждый день', pitch: 'Соцсети — не поисковик. Когда человек готов купить, он ищет в Яндексе, Google или Safari и попадает на сайты. Я создаю сайты, которые находят и которые продают, и рекламу товаров, которая приводит на них нужных людей.',
+    sub: 'Я создаю сайты, которые продают, и рекламу товаров, которая приводит на них покупателей.', h1: `${BRAND}: сайт под ключ, который продаёт, SEO и реклама товаров`,
+    pitchH: 'Сайт под ключ, который приносит продажи и заявки каждый день', pitch: 'Соцсети — не поисковик. Когда человек готов купить, он ищет в Яндексе, Google или Safari и попадает на сайты. Я создаю сайты, которые находят и которые продают, и рекламу товаров, которая приводит на них нужных людей.',
     refer: (r) => `Порекомендуйте клиента и получите ${r}`, referP: (r) => `За каждый рекомендованный проект, который состоится, вы получите ${r}.`, fromBlog: 'Из блога',
     blogTitle: 'Блог о сайтах, SEO и рекламе', blogDesc: 'Простые статьи о сайтах, которые продают, SEO, лендингах и рекламе товаров для малого бизнеса.', blogH1: 'Сайты, которые продают: заметки для малого бизнеса',
     checkPageTitle: 'Бесплатная проверка сайта', checkDesc: 'Пришлите сайт, и я посмотрю на него глазами покупателя и пришлю 3 конкретные правки, которые принесут больше заявок. Бесплатно и без обязательств.',
-    contactTitle: 'Контакты', contactDesc: 'Обсудите проект с Singing Cloud Project: форма, Instagram, Telegram или почта. Первая консультация бесплатно.', contactH1: 'Нужен сайт, который продаёт?',
+    contactTitle: 'Контакты', contactDesc: 'Обсудите проект с Singing Cloud Project: Telegram, бесплатный звонок в WhatsApp или почта. Первая консультация бесплатно.', contactH1: 'Нужен сайт, который продаёт?',
     contactP: 'Расскажите о своём бизнесе и о том, чего хотите больше: заказов, записей или заявок. Первая консультация бесплатно.', send: 'Прислать сайт',
     locale: 'ru_RU',
   },
@@ -76,7 +76,7 @@ const graphFor = (lang) => [
   {
     '@type': 'Organization', ...ORG, name: BRAND, url: `${SITE}/`, email: CFG.email,
     logo: { '@type': 'ImageObject', url: `${SITE}/icon-512.png`, width: 512, height: 512 },
-    sameAs: CONTACTS.map((c) => c.href),
+    sameAs: CONTACTS.filter((c) => c.id !== 'whatsapp').map((c) => c.href), // profiles only: Telegram channel, YouTube
   },
   { '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: BRAND, inLanguage: ['en', 'ru'], publisher: ORG },
   {
@@ -127,7 +127,10 @@ const rich = (t) => linkParts(t).map((x) => (typeof x === 'string' ? esc(x) : `<
 const bullets = (items) => `<ul class="ssr-list">${items.map((d) => `<li>${rich(d)}</li>`).join('')}</ul>`
 const links = (list) => `<ul class="ssr-list">${list.map(([label, href]) => `<li><a href="${esc(href)}">${esc(label)}</a></li>`).join('')}</ul>`
 const svcLinks = (p, slugs) => links(slugs.map((sl) => p.C.SERVICES.find((s) => s.slug === sl)).filter(Boolean).map((s) => [s.name, PATH.service(p.lang, s.slug)]))
-const priceList = (p, keys, cur) => `<h2>${esc(p.l.prices)}</h2><ul class="ssr-list">${keys.map((k) => { const pr = priceText(k, p.lang, cur); return `<li>${esc(PRICES[k].label[p.lang])}: <b>${esc(pr.main)}</b>${pr.local ? ` (${esc(pr.local)})` : ''}</li>` }).join('')}</ul>`
+// Russian pages also show the launch offer and how to pay (no card numbers anywhere on the site)
+const ruOffer = () => `<p><b>Стартовая цена для первых ${CFG.launchOffer.clients} клиентов:</b> сайт под ключ за ${money(CFG.launchOffer.usd, 'USD', 'ru')} (≈ ${money(CFG.launchOffer.usd, 'RUB', 'ru')}) вместо $500 в обмен на честный отзыв о работе.</p>`
+const ruPay = '<p>Оплата в рублях переводом на карту российского банка. Реквизиты я пришлю после согласования проекта; номер карты на сайте не публикуется.</p>'
+const priceList = (p, keys, cur) => `<h2>${esc(p.l.prices)}</h2>${p.lang === 'ru' ? ruOffer() : ''}<ul class="ssr-list">${keys.map((k) => { const pr = priceText(k, p.lang, cur); return `<li>${esc(PRICES[k].label[p.lang])}: <b>${esc(pr.main)}</b>${pr.local ? ` (${esc(pr.local)})` : ''}</li>` }).join('')}</ul>${p.lang === 'ru' ? ruPay : ''}`
 const faqHtml = (p, faqs) => `<h2>${esc(p.l.faq)}</h2>${faqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}`
 const cta = (p, label) => `<p class="ssr-actions"><a class="xp-btn xp-btn-lg xp-btn-default" href="${PATH.check(p.lang)}">${esc(label || p.l.check)}</a> <a class="xp-btn xp-btn-lg" href="${PATH.contact(p.lang)}">${esc(p.l.message)}</a></p>`
 const crumbs = (p) => `<nav aria-label="Breadcrumb" class="ssr-crumbs"><a href="${PATH.home(p.lang)}">${esc(p.l.home)}</a> › ${p.parent ? `<a href="${p.parent[1]}">${esc(p.parent[0])}</a> › ` : ''}<span aria-current="page">${esc(p.crumb)}</span></nav>`
@@ -223,6 +226,12 @@ for (const [old, slug] of Object.entries(OLD_SLUGS)) {
   const dir = path.join(DIST, 'services', old)
   fs.mkdirSync(dir, { recursive: true })
   fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved</title><meta name="robots" content="noindex"><link rel="canonical" href="${to}"><meta http-equiv="refresh" content="0; url=${to}"></head><body><p>This page has moved: <a href="${to}">${to}</a></p></body></html>`)
+}
+
+for (const [from, to] of Object.entries(OLD_PATHS)) {
+  const dir = path.join(DIST, from)
+  fs.mkdirSync(dir, { recursive: true })
+  fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Moved</title><meta name="robots" content="noindex"><link rel="canonical" href="${SITE}${to}"><meta http-equiv="refresh" content="0; url=${SITE}${to}"></head><body><p><a href="${SITE}${to}">${SITE}${to}</a></p></body></html>`)
 }
 
 // unknown addresses: GitHub Pages answers "404 Not Found" with this page; kept out of search results

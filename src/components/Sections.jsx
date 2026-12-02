@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { m as motion } from 'framer-motion'
 import { XpWindow } from './Xp.jsx'
 import { EnquiryForm, DirectButtons } from './Contact.jsx'
-import { PRICES, RATES, SITE, priceText } from '../config/site.js'
+import { PRICES, RATES, SITE, priceText, money } from '../config/site.js'
 import { PORTFOLIO } from '../data/portfolio.js'
 import { reveal, stagger } from '../lib/motion.js'
 import { useI18n } from '../i18n.jsx'
@@ -115,6 +115,12 @@ export function PriceList({ keys = Object.keys(PRICES), currency, cta }) {
   return (
     <Block id="prices" win={t.prices.win} kicker={t.prices.kicker} title={t.prices.title} cta={cta}>
       <p className="mt-3 max-w-2xl text-[17px] text-[#222]">{t.prices.intro}</p>
+      {lang === 'ru' && (
+        <div className="xp-inset mt-5 border-2 !border-[#3c9a2c] p-5">
+          <p className="pixel text-2xl text-[#3c9a2c]">{t.prices.launchTitle(SITE.launchOffer.clients)}</p>
+          <p className="mt-1 text-[17px] font-bold text-black">{t.prices.launchText(money(SITE.launchOffer.usd, 'USD', lang), money(SITE.launchOffer.usd, 'RUB', lang))}</p>
+        </div>
+      )}
       <dl className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {keys.map((k) => {
           const pr = priceText(k, lang, currency)
@@ -128,6 +134,7 @@ export function PriceList({ keys = Object.keys(PRICES), currency, cta }) {
           )
         })}
       </dl>
+      {lang === 'ru' && <p className="mt-4 text-[15px] text-[#222]">{t.prices.pay}</p>}
       {currency && <p className="mt-4 text-sm text-[#333]">{t.prices.approx(new Date(RATES.date).toLocaleDateString(lang === 'ru' ? 'ru-RU' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))}</p>}
     </Block>
   )

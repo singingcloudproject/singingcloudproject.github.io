@@ -273,7 +273,7 @@ export const NICHES = [
       ['Do you do SEO in Yerevan?', 'Yes: local SEO, Google Business Profile, and pages that match how people search for your service in Yerevan.'],
       ['How much does a website cost in Yerevan?', 'A one-page website starts from $500 (about 180,000 AMD) with 3 months of support, and a multi-page website from $1,000. You get a fixed quote after a free website check.'],
       ['Can you redesign my existing website?', 'Yes. I check it for free first, keep what works and fix what loses you clients.'],
-      ['How do we start?', 'Send me your website or your idea through the form, Telegram or Instagram. I reply with 3 fixes or a plan, and a price.'],
+      ['How do we start?', 'Send me your website or your idea through the form, Telegram or WhatsApp. I reply with 3 fixes or a plan, and a price.'],
     ],
   },
   {

@@ -1,21 +1,217 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://singingcloudproject.com/</loc><lastmod>2026-12-02</lastmod><priority>1.0</priority></url>
-  <url><loc>https://singingcloudproject.com/services/website-design-services/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority></url>
-  <url><loc>https://singingcloudproject.com/services/landing-page-design/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority></url>
-  <url><loc>https://singingcloudproject.com/services/web-development-services/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority></url>
-  <url><loc>https://singingcloudproject.com/services/seo-services/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority></url>
-  <url><loc>https://singingcloudproject.com/services/ui-ux-design-services/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority></url>
-  <url><loc>https://singingcloudproject.com/services/website-security-and-support/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority></url>
-  <url><loc>https://singingcloudproject.com/services/product-ads/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority></url>
-  <url><loc>https://singingcloudproject.com/website-design-for-clinics-and-beauty/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority></url>
-  <url><loc>https://singingcloudproject.com/website-and-ads-for-product-brands/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority></url>
-  <url><loc>https://singingcloudproject.com/website-design-yerevan/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority></url>
-  <url><loc>https://singingcloudproject.com/free-website-check/</loc><lastmod>2026-12-02</lastmod><priority>0.8</priority></url>
-  <url><loc>https://singingcloudproject.com/blog/</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
-  <url><loc>https://singingcloudproject.com/blog/why-your-business-needs-a-website-not-just-instagram/</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
-  <url><loc>https://singingcloudproject.com/blog/how-much-does-a-website-cost-in-2026/</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
-  <url><loc>https://singingcloudproject.com/blog/landing-page-vs-website-which-sells-more/</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
-  <url><loc>https://singingcloudproject.com/work/</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
-  <url><loc>https://singingcloudproject.com/contact/</loc><lastmod>2026-12-02</lastmod><priority>0.6</priority></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://singingcloudproject.com/</loc><lastmod>2026-12-02</lastmod><priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/services/website-design-services/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/services/website-design-services/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/uslugi/sozdanie-saytov/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/services/landing-page-design/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/services/landing-page-design/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/uslugi/sozdanie-lendinga/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/services/web-development-services/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/services/web-development-services/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/uslugi/razrabotka-saytov/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/services/seo-services/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/services/seo-services/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/uslugi/seo-prodvizhenie/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/services/ui-ux-design-services/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/services/ui-ux-design-services/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/uslugi/ui-ux-dizayn/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/services/website-security-and-support/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/services/website-security-and-support/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/uslugi/podderzhka-saytov/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/services/product-ads/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/services/product-ads/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/uslugi/reklama-tovarov/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/website-design-for-jewellery-stores/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/website-design-for-jewellery-stores/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/sayt-dlya-yuvelirnogo-magazina/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/website-design-for-fashion-brands/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/website-design-for-fashion-brands/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/sayt-dlya-brenda-odezhdy/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/website-design-for-tailoring-and-textile/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/website-design-for-tailoring-and-textile/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/sayt-dlya-atele-i-tekstilya/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/website-design-for-clinics-and-beauty/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/website-design-for-clinics-and-beauty/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/sayt-dlya-kliniki-i-salona-krasoty/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/website-design-for-restaurants-and-cafes/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/website-design-for-restaurants-and-cafes/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/sayt-dlya-restorana-i-kafe/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/website-design-for-online-shops/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/website-design-for-online-shops/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/sozdanie-internet-magazina/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/website-design-for-coaches-and-experts/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/website-design-for-coaches-and-experts/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/sayt-dlya-kouchey-i-ekspertov/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/website-design-for-local-services/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/website-design-for-local-services/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/sayt-dlya-lokalnogo-biznesa/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/website-design-for-startups/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/website-design-for-startups/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/sayt-dlya-startapa/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/website-and-ads-for-product-brands/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+  </url>
+  <url><loc>https://singingcloudproject.com/website-design-yerevan/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/website-design-yerevan/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/sozdanie-saytov-erevan/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/website-design-toronto/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+  </url>
+  <url><loc>https://singingcloudproject.com/website-design-europe/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+  </url>
+  <url><loc>https://singingcloudproject.com/website-design-auckland/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+  </url>
+  <url><loc>https://singingcloudproject.com/website-design-ottawa/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+  </url>
+  <url><loc>https://singingcloudproject.com/website-design-perth/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+  </url>
+  <url><loc>https://singingcloudproject.com/website-design-edmonton/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+  </url>
+  <url><loc>https://singingcloudproject.com/website-design-austin/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+  </url>
+  <url><loc>https://singingcloudproject.com/website-design-denver/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+  </url>
+  <url><loc>https://singingcloudproject.com/blog/</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/blog/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/blog/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/blog/why-your-business-needs-a-website-not-just-instagram/</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/blog/why-your-business-needs-a-website-not-just-instagram/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/blog/zachem-biznesu-sayt-esli-est-instagram/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/blog/how-much-does-a-website-cost-in-2026/</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/blog/how-much-does-a-website-cost-in-2026/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/blog/skolko-stoit-sayt-v-2026/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/blog/landing-page-vs-website-which-sells-more/</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/blog/landing-page-vs-website-which-sells-more/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/blog/lending-ili-sayt-chto-prodayot-bolshe/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/free-website-check/</loc><lastmod>2026-12-02</lastmod><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/free-website-check/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/besplatnaya-proverka-sayta/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/contact/</loc><lastmod>2026-12-02</lastmod><priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/contact/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/kontakty/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/work/</loc><lastmod>2026-12-02</lastmod><priority>0.6</priority>
+  </url>
+  <url><loc>https://singingcloudproject.com/ru/</loc><lastmod>2026-12-02</lastmod><priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/ru/uslugi/sozdanie-saytov/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/services/website-design-services/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/uslugi/sozdanie-saytov/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/ru/uslugi/sozdanie-lendinga/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/services/landing-page-design/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/uslugi/sozdanie-lendinga/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/ru/uslugi/razrabotka-saytov/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/services/web-development-services/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/uslugi/razrabotka-saytov/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/ru/uslugi/seo-prodvizhenie/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/services/seo-services/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/uslugi/seo-prodvizhenie/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/ru/uslugi/ui-ux-dizayn/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/services/ui-ux-design-services/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/uslugi/ui-ux-dizayn/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/ru/uslugi/podderzhka-saytov/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/services/website-security-and-support/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/uslugi/podderzhka-saytov/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/ru/uslugi/reklama-tovarov/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/services/product-ads/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/uslugi/reklama-tovarov/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/ru/sayt-dlya-yuvelirnogo-magazina/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/website-design-for-jewellery-stores/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/sayt-dlya-yuvelirnogo-magazina/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/ru/sayt-dlya-brenda-odezhdy/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/website-design-for-fashion-brands/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/sayt-dlya-brenda-odezhdy/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/ru/sayt-dlya-atele-i-tekstilya/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/website-design-for-tailoring-and-textile/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/sayt-dlya-atele-i-tekstilya/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/ru/sayt-dlya-kliniki-i-salona-krasoty/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/website-design-for-clinics-and-beauty/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/sayt-dlya-kliniki-i-salona-krasoty/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/ru/sayt-dlya-restorana-i-kafe/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/website-design-for-restaurants-and-cafes/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/sayt-dlya-restorana-i-kafe/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/ru/sozdanie-internet-magazina/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/website-design-for-online-shops/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/sozdanie-internet-magazina/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/ru/sayt-dlya-kouchey-i-ekspertov/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/website-design-for-coaches-and-experts/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/sayt-dlya-kouchey-i-ekspertov/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/ru/sayt-dlya-lokalnogo-biznesa/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/website-design-for-local-services/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/sayt-dlya-lokalnogo-biznesa/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/ru/sayt-dlya-startapa/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/website-design-for-startups/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/sayt-dlya-startapa/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/ru/sozdanie-saytov-erevan/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/website-design-yerevan/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/sozdanie-saytov-erevan/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/ru/sozdanie-saytov-moskva/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+  </url>
+  <url><loc>https://singingcloudproject.com/ru/blog/</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/blog/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/blog/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/ru/blog/zachem-biznesu-sayt-esli-est-instagram/</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/blog/why-your-business-needs-a-website-not-just-instagram/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/blog/zachem-biznesu-sayt-esli-est-instagram/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/ru/blog/skolko-stoit-sayt-v-2026/</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/blog/how-much-does-a-website-cost-in-2026/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/blog/skolko-stoit-sayt-v-2026/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/ru/blog/lending-ili-sayt-chto-prodayot-bolshe/</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/blog/landing-page-vs-website-which-sells-more/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/blog/lending-ili-sayt-chto-prodayot-bolshe/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/ru/besplatnaya-proverka-sayta/</loc><lastmod>2026-12-02</lastmod><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/free-website-check/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/besplatnaya-proverka-sayta/" />
+  </url>
+  <url><loc>https://singingcloudproject.com/ru/kontakty/</loc><lastmod>2026-12-02</lastmod><priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/contact/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/kontakty/" />
+  </url>
 </urlset>

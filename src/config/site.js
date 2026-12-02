@@ -38,9 +38,9 @@ export const PRICES = {
 }
 
 // Local currencies next to USD (approximate). Update the rates now and then: https://open.er-api.com/v6/latest/USD
-export const RATES = { date: '2026-12-02', AMD: 360, RUB: 82.8, EUR: 0.92, CAD: 1.43 }
-const STEP = { AMD: 1000, RUB: 500, EUR: 5, CAD: 5 } // rounding, so local prices look like real prices
-const SYMBOL = { USD: '$', CAD: 'CA$', EUR: '€', RUB: '₽', AMD: 'AMD' }
+export const RATES = { date: '2026-12-02', AMD: 360, RUB: 82.8, EUR: 0.92, CAD: 1.43, NZD: 1.84, AUD: 1.51 }
+const STEP = { AMD: 1000, RUB: 500, EUR: 5, CAD: 5, NZD: 5, AUD: 5 } // rounding, so local prices look like real prices
+const SYMBOL = { USD: '$', CAD: 'CA$', EUR: '€', RUB: '₽', AMD: 'AMD', NZD: 'NZ$', AUD: 'A$' }
 const num = (n, lang) => n.toLocaleString(lang === 'ru' ? 'ru-RU' : 'en-US')
 export function money(usd, cur, lang = 'en') {
   const n = cur === 'USD' ? usd : Math.round((usd * RATES[cur]) / STEP[cur]) * STEP[cur]

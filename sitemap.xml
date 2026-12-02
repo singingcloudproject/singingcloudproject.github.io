@@ -188,7 +188,11 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/website-design-yerevan/" />
     <xhtml:link rel="alternate" hreflang="ru" href="https://singingcloudproject.com/ru/sozdanie-saytov-erevan/" />
   </url>
-  <url><loc>https://singingcloudproject.com/ru/sozdanie-saytov-moskva/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+  <url><loc>https://singingcloudproject.com/ru/sayt-pod-klyuch-moskva/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+  </url>
+  <url><loc>https://singingcloudproject.com/ru/sayt-pod-klyuch-spb/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
+  </url>
+  <url><loc>https://singingcloudproject.com/ru/sayt-pod-klyuch-regiony/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority>
   </url>
   <url><loc>https://singingcloudproject.com/ru/blog/</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://singingcloudproject.com/blog/" />

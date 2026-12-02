@@ -6,7 +6,7 @@
 
 export const POSTS = [
   {
-    slug: 'why-your-business-needs-a-website-not-just-instagram',
+    id: 'instagram', slug: 'why-your-business-needs-a-website-not-just-instagram',
     title: 'Why a Website Beats Instagram Alone',
     h1: 'Why your business needs a website, not just Instagram',
     description: 'Instagram is great for followers, but buyers search on Google and Safari. Here’s why a website brings customers Instagram alone can’t reach.',
@@ -39,7 +39,7 @@ export const POSTS = [
     ],
   },
   {
-    slug: 'how-much-does-a-website-cost-in-2026',
+    id: 'cost', slug: 'how-much-does-a-website-cost-in-2026',
     title: 'What a Website Costs in 2026',
     h1: 'How much does a website cost in 2026?',
     description: 'What a small business website costs in 2026, what changes the price, and my starting prices for landing pages, websites, SEO and support.',
@@ -78,7 +78,7 @@ export const POSTS = [
     ],
   },
   {
-    slug: 'landing-page-vs-website-which-sells-more',
+    id: 'landing-vs', slug: 'landing-page-vs-website-which-sells-more',
     title: 'Landing Page vs Website: What Sells',
     h1: 'Landing page vs website: which one sells more?',
     description: 'A landing page sells one offer, a website explains your whole business. Here’s when each one sells more, and when you need both.',

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import Pano, { pickWidth, wrapAngle } from './Pano.jsx'
 import { XpWindow, XpProgress } from './Xp.jsx'
 import { say } from './Companion.jsx'
-import { SERVICES } from '../data/services.js'
+import { useI18n, langOf } from '../i18n.jsx'
 import { ding, whoosh } from '../lib/sound.js'
 import { isTouch, useTouch, verbs } from '../lib/input.js'
 
@@ -62,6 +62,7 @@ function CloudSpot({ s, img, onOpen }) {
 }
 
 function ServiceWindow({ s, onClose }) {
+  const { t, p } = useI18n()
   useEffect(() => {
     const k = (e) => e.key === 'Escape' && onClose()
     document.addEventListener('keydown', k)
@@ -78,8 +79,8 @@ function ServiceWindow({ s, onClose }) {
           {s.does.map((d) => <li key={d} className="flex gap-2.5 text-[15px] text-[#1a1a1a]"><span aria-hidden="true" className="xp-check">✓</span>{d}</li>)}
         </ul>
         <div className="mt-6 flex flex-wrap gap-2">
-          <Link to="/free-website-check" className="xp-btn xp-btn-lg xp-btn-default">{s.cta}</Link>
-          <Link to={`/services/${s.slug}`} className="xp-btn xp-btn-lg">See the full page</Link>
+          <Link to={p.check()} className="xp-btn xp-btn-lg xp-btn-default">{s.cta}</Link>
+          <Link to={p.service(s.slug)} className="xp-btn xp-btn-lg">{t.hero.full}</Link>
         </div>
       </XpWindow>
     </div>
@@ -102,7 +103,10 @@ export default function Hero() {
   const shown = useRef(performance.now())
   const tall = useTall()
   const touch = useTouch()
-  const v = verbs(touch)
+  const { t, c, p, lang } = useI18n()
+  const SERVICES = c.SERVICES
+  const v = verbs(touch, lang)
+  const say_ = (k) => verbs(isTouch(), langOf(location.pathname))[k] // read at call time: the visitor may have switched language
 
   useEffect(() => { look.current.reduced = reduceMotion() }, [])
 
@@ -156,7 +160,7 @@ export default function Hero() {
     if (stage === 'flying') return
     setStage('flying'); setOpenId(null); done()
     whoosh(reduceMotion() ? 0.8 : 2.8)
-    say(verbs(isTouch()).look, { sound: false })
+    say(say_('look'), { sound: false })
     const L = look.current
     L.locked = true; L.userMoved = true; L.vel = 0
     const y0 = L.yaw, target = y0 + wrapAngle(MOUNTAIN_YAW - y0), p0 = L.pitch
@@ -187,7 +191,7 @@ export default function Hero() {
           setFx({ haze: 0, lines: 0 })
           setStage('mountain')
           // waits so the "look all around" line from the Yes click stays up long enough to read
-          setTimeout(() => say(`Psst... ${verbs(isTouch()).act} a cloud and see what I do.`), reduced ? 4500 : 3500)
+          setTimeout(() => say(say_('psst')), reduced ? 4500 : 3500)
           return
         }
       }
@@ -209,7 +213,7 @@ export default function Hero() {
     try {
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
         const r = await DeviceOrientationEvent.requestPermission()
-        if (r !== 'granted') { setGyro('denied'); say('No problem, you can still swipe to look around.', { sound: false }); return }
+        if (r !== 'granted') { setGyro('denied'); say(say_('swipeOk'), { sound: false }); return }
       }
       let base = null
       const on = (e) => {
@@ -225,7 +229,7 @@ export default function Hero() {
       }
       window.addEventListener('deviceorientation', on)
       setGyro('on')
-      say('Now tilt and turn your phone to look around.', { sound: false })
+      say(say_('tilt'), { sound: false })
     } catch { setGyro('denied') }
   }
 
@@ -245,8 +249,8 @@ export default function Hero() {
   const pct = Math.round(shownPct * 100)
 
   return (
-    <section ref={section} className="hero hero-h relative min-h-[560px] w-full overflow-hidden bg-[#5b8fe0]" aria-label="Welcome to Singing Cloud Project">
-      <h1 className="sr-only">Singing Cloud Project: websites that sell, SEO and product ads</h1>
+    <section ref={section} className="hero hero-h relative min-h-[560px] w-full overflow-hidden bg-[#5b8fe0]" aria-label={t.hero.welcome}>
+      <h1 className="sr-only">{t.hero.h1}</h1>
 
       {gl && <Pano scene={current} look={look} hotspots={spots} onProgress={onProgress} onFail={onFail}
         interactive={stage !== 'boot' && stage !== 'flying'}
@@ -278,27 +282,27 @@ export default function Hero() {
             className={`exe-dialog w-full max-w-[460px] ${stage === 'ask' ? 'exe-pop' : ''}`} bodyClassName="p-4 sm:p-5">
             {stage === 'boot' ? (
               <div aria-live="polite">
-                <p className="text-[15px] text-black">Type what you want to see:</p>
+                <p className="text-[15px] text-black">{t.hero.type}</p>
                 <div className="xp-inset mt-2 px-3 py-2"><span className="pixel text-[26px] leading-none text-black">singing cloud project</span><span className="caret" aria-hidden="true" /></div>
                 <div className="mt-4 flex items-baseline justify-between text-black">
-                  <span className="text-[15px]">Generating…</span>
+                  <span className="text-[15px]">{t.hero.generating}</span>
                   <span className="pixel text-2xl">{pct}%</span>
                 </div>
-                <div className="mt-1.5"><XpProgress value={shownPct} label="Loading the 360° view" /></div>
+                <div className="mt-1.5"><XpProgress value={shownPct} label={t.hero.loading} /></div>
               </div>
             ) : (
               <div>
                 <div className="flex items-start gap-4">
                   <img src="/media/ui/companion.webp" alt="" width="64" height="35" className="mt-1 w-14 shrink-0" />
                   <div>
-                    <p id="exe-msg" className="text-[18px] font-bold leading-snug text-black sm:text-[19px]">Are you ready to experience my website?</p>
-                    <p className="mt-1.5 text-[15px] leading-snug text-[#222]">I build websites that sell, and product ads that bring buyers to them.</p>
+                    <p id="exe-msg" className="text-[18px] font-bold leading-snug text-black sm:text-[19px]">{t.hero.ready}</p>
+                    <p className="mt-1.5 text-[15px] leading-snug text-[#222]">{t.hero.sub}</p>
                   </div>
                 </div>
                 <div className="mt-6 flex flex-wrap justify-end gap-2.5">
-                  <button type="button" className="xp-btn xp-btn-lg xp-btn-default min-w-[96px]" onClick={start} autoFocus>Yes</button>
-                  <button type="button" className="xp-btn xp-btn-lg" onClick={skip}>Skip to services</button>
-                  <Link to="/free-website-check" className="xp-btn xp-btn-lg">Free website check</Link>
+                  <button type="button" className="xp-btn xp-btn-lg xp-btn-default min-w-[96px]" onClick={start} autoFocus>{t.hero.yes}</button>
+                  <button type="button" className="xp-btn xp-btn-lg" onClick={skip}>{t.hero.skip}</button>
+                  <Link to={p.check()} className="xp-btn xp-btn-lg">{t.hero.check}</Link>
                 </div>
               </div>
             )}
@@ -310,12 +314,12 @@ export default function Hero() {
       {(stage === 'desk' || stage === 'mountain') && (
         <div className="pointer-events-none absolute inset-x-0 bottom-[96px] z-20 flex flex-col items-center gap-3 px-4 md:bottom-[max(2rem,env(safe-area-inset-bottom))]">
           {gl && !moved && !failed && (
-            <p id="hero-howto" className="xp-tooltip">{v.look}{stage === 'mountain' ? ` ${v.act} a cloud to open it.` : ''}</p>
+            <p id="hero-howto" className="xp-tooltip">{v.look}{stage === 'mountain' ? ` ${v.openCloud}` : ''}</p>
           )}
           <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2">
-            {stage === 'desk' && <button type="button" className="xp-btn xp-btn-lg xp-btn-default" onClick={gl ? fly : start}>Fly to the mountain</button>}
-            {gl && touch && gyro === 'off' && !failed && <button type="button" className="xp-btn xp-btn-lg" onClick={turnOnGyro}>Tilt to look</button>}
-            <button type="button" className="xp-btn xp-btn-lg" onClick={skip}>Services <span aria-hidden="true">↓</span></button>
+            {stage === 'desk' && <button type="button" className="xp-btn xp-btn-lg xp-btn-default" onClick={gl ? fly : start}>{t.hero.fly}</button>}
+            {gl && touch && gyro === 'off' && !failed && <button type="button" className="xp-btn xp-btn-lg" onClick={turnOnGyro}>{t.hero.tilt}</button>}
+            <button type="button" className="xp-btn xp-btn-lg" onClick={skip}>{t.hero.services} <span aria-hidden="true">↓</span></button>
           </div>
         </div>
       )}

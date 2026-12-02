@@ -2,32 +2,34 @@ import { Link } from 'react-router-dom'
 import { m as motion } from 'framer-motion'
 import { XpWindow } from './Xp.jsx'
 import { EnquiryForm, DirectButtons } from './Contact.jsx'
-import { PRICES, SITE } from '../config/site.js'
-import { PROCESS, SERVICES } from '../data/services.js'
+import { PRICES, RATES, SITE, priceText } from '../config/site.js'
 import { PORTFOLIO } from '../data/portfolio.js'
 import { reveal, stagger } from '../lib/motion.js'
+import { useI18n } from '../i18n.jsx'
 
-/* Building blocks shared by the home, service, niche and blog pages (Windows XP style). */
+/* Building blocks shared by the home, service, landing and blog pages (Windows XP style), in English or Russian. */
 
 const H2 = ({ id, children, className = '' }) => <h2 id={id} className={`pixel text-4xl leading-tight text-[#003399] sm:text-5xl ${className}`}>{children}</h2>
 
 /** Main call to action pair: free website check + contact. */
-export function CtaRow({ cta = 'Get my free website check', className = '' }) {
+export function CtaRow({ cta, className = '' }) {
+  const { t, p } = useI18n()
   return (
     <div className={`flex flex-wrap gap-3 ${className}`}>
-      <Link to="/free-website-check" className="xp-btn xp-btn-lg xp-btn-default">{cta}</Link>
-      <Link to="/contact" className="xp-btn xp-btn-lg">Message me</Link>
+      <Link to={p.check()} className="xp-btn xp-btn-lg xp-btn-default">{cta || t.cta.check}</Link>
+      <Link to={p.contact()} className="xp-btn xp-btn-lg">{t.cta.message}</Link>
     </div>
   )
 }
 
 /** Top of every inner page: breadcrumb, H1, promise, call to action, optional picture. */
 export function PageHero({ crumbs = [], win, kicker, h1, lead, intro, cta, art, children }) {
+  const { t, p } = useI18n()
   return (
     <section className="relative pb-6 pt-24 sm:pt-32">
       <div className="wrap">
         <nav aria-label="Breadcrumb" className="text-sm text-white">
-          <Link to="/" className="underline-offset-4 hover:underline">Home</Link>
+          <Link to={p.home()} className="underline-offset-4 hover:underline">{t.crumbs.home}</Link>
           {crumbs.map(([label, to]) => <span key={label}> <span aria-hidden="true">›</span> {to ? <Link to={to} className="underline-offset-4 hover:underline">{label}</Link> : <span aria-current="page">{label}</span>}</span>)}
         </nav>
         <XpWindow title={win} className="mt-4" bodyClassName={`grid items-center gap-8 p-5 sm:p-10 ${art ? 'lg:grid-cols-[1.15fr_1fr]' : ''}`}>
@@ -75,8 +77,9 @@ export function Checklist({ items, className = '' }) {
 
 /** Problems → solutions, side by side. */
 export function Problems({ items, cta }) {
+  const { t } = useI18n()
   return (
-    <Block id="problems" win="Problems.txt" kicker="Sound familiar?" title="What’s costing you clients, and how I fix it" cta={cta}>
+    <Block id="problems" win={t.problems.win} kicker={t.problems.kicker} title={t.problems.title} cta={cta}>
       <ul className="mt-6 grid gap-4 md:grid-cols-2">
         {items.map(([pain, fix], i) => (
           <motion.li key={pain} {...stagger(i)} className="xp-inset p-5">
@@ -90,13 +93,14 @@ export function Problems({ items, cta }) {
 }
 
 export function Steps({ cta }) {
+  const { t, c } = useI18n()
   return (
-    <Block id="process" win="How it works" kicker="Process" title="From first message to a website that sells" cta={cta}>
+    <Block id="process" win={t.process.win} kicker={t.process.kicker} title={t.process.title} cta={cta}>
       <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {PROCESS.map(([t, d], i) => (
-          <motion.li key={t} {...stagger(i, 0.08)} className="xp-inset p-5">
+        {c.PROCESS.map(([title, d], i) => (
+          <motion.li key={title} {...stagger(i, 0.08)} className="xp-inset p-5">
             <span className="pixel text-5xl text-[#3c9a2c]" aria-hidden="true">0{i + 1}</span>
-            <h3 className="mt-2 text-lg font-bold text-black">{t}</h3>
+            <h3 className="mt-2 text-lg font-bold text-black">{title}</h3>
             <p className="mt-1.5 text-[15px] text-[#222]">{d}</p>
           </motion.li>
         ))}
@@ -105,27 +109,35 @@ export function Steps({ cta }) {
   )
 }
 
-export function PriceList({ keys = Object.keys(PRICES), cta }) {
+/** "Starting from" prices; `currency` adds the approximate local price under the USD one. */
+export function PriceList({ keys = Object.keys(PRICES), currency, cta }) {
+  const { t, lang } = useI18n()
   return (
-    <Block id="prices" win="Prices" kicker="Starting from" title="Clear prices, fixed before we start" cta={cta}>
-      <p className="mt-3 max-w-2xl text-[17px] text-[#222]">After the free website check you get a fixed quote for your project. These are the starting points (USD).</p>
+    <Block id="prices" win={t.prices.win} kicker={t.prices.kicker} title={t.prices.title} cta={cta}>
+      <p className="mt-3 max-w-2xl text-[17px] text-[#222]">{t.prices.intro}</p>
       <dl className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {keys.map((k) => (
-          <div key={k} className="xp-inset p-5">
-            <dt className="font-bold text-black">{PRICES[k].label}</dt>
-            <dd className="pixel mt-1 text-3xl text-[#003399]">{PRICES[k].value}</dd>
-            {PRICES[k].note && <dd className="mt-1 text-sm text-[#333]">{PRICES[k].note}</dd>}
-          </div>
-        ))}
+        {keys.map((k) => {
+          const pr = priceText(k, lang, currency)
+          return (
+            <div key={k} className="xp-inset p-5">
+              <dt className="font-bold text-black">{PRICES[k].label[lang]}</dt>
+              <dd className="pixel mt-1 text-3xl text-[#003399]">{pr.main}</dd>
+              {pr.local && <dd className="mt-0.5 text-[17px] font-bold text-[#2f62c8]">{pr.local}</dd>}
+              {PRICES[k].note && <dd className="mt-1 text-sm text-[#333]">{PRICES[k].note[lang]}</dd>}
+            </div>
+          )
+        })}
       </dl>
+      {currency && <p className="mt-4 text-sm text-[#333]">{t.prices.approx(new Date(RATES.date).toLocaleDateString(lang === 'ru' ? 'ru-RU' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))}</p>}
     </Block>
   )
 }
 
 /** Accessible FAQ list (native details/summary). The matching FAQPage schema is written at build time. */
-export function Faq({ faqs, title = 'Questions people ask before they start', cta }) {
+export function Faq({ faqs, title, cta }) {
+  const { t } = useI18n()
   return (
-    <Block id="faq" win="Help and Support" kicker="FAQ" title={title} cta={cta}>
+    <Block id="faq" win={t.faq.win} kicker={t.faq.kicker} title={title || t.faq.title} cta={cta}>
       <div className="mt-6 grid gap-2">
         {faqs.map(([q, a]) => (
           <details key={q} className="xp-inset group">
@@ -142,17 +154,18 @@ export function Faq({ faqs, title = 'Questions people ask before they start', ct
 
 /** Lead magnet: free website check with its own form. */
 export function FreeCheck({ headingLevel = 2 }) {
+  const { t } = useI18n()
   const H = headingLevel === 1 ? 'h1' : 'h2'
   return (
     <section id="free-check" className="scroll-mt-16 py-10 sm:py-14" aria-labelledby="check-title">
       <div className="wrap">
         <motion.div {...reveal}>
-          <XpWindow title="Free website check.exe" bodyClassName="grid gap-8 p-5 sm:p-8 lg:grid-cols-[1fr_1.1fr] lg:gap-12">
+          <XpWindow title={t.check.win} bodyClassName="grid gap-8 p-5 sm:p-8 lg:grid-cols-[1fr_1.1fr] lg:gap-12">
             <div>
-              <p className="xp-kicker">Free, no obligation</p>
-              <H id="check-title" className="pixel mt-2 text-4xl leading-tight text-[#003399] sm:text-5xl">Free website check: I’ll review your site and send 3 fixes</H>
-              <p className="mt-4 text-[17px] text-[#222]">Send me your website, or your Instagram if you don’t have a site yet. I look at it the way a buyer would and send you 3 specific fixes that would bring more enquiries.</p>
-              <Checklist className="mt-5" items={['How it looks and loads on a phone', 'Whether Google can find and understand it', 'Where visitors get stuck before contacting you']} />
+              <p className="xp-kicker">{t.check.kicker}</p>
+              <H id="check-title" className="pixel mt-2 text-4xl leading-tight text-[#003399] sm:text-5xl">{t.check.title}</H>
+              <p className="mt-4 text-[17px] text-[#222]">{t.check.intro}</p>
+              <Checklist className="mt-5" items={t.check.items} />
             </div>
             <EnquiryForm check />
           </XpWindow>
@@ -163,22 +176,21 @@ export function FreeCheck({ headingLevel = 2 }) {
 }
 
 export function Referral() {
-  const reward = SITE.referralReward
+  const { t, lang } = useI18n()
+  const r = SITE.referralReward[lang]
   return (
-    <Block id="refer" win="Refer a client" kicker="Referrals" title={`Refer a client and get ${reward}`}>
-      <p className="mt-3 max-w-2xl text-[17px] text-[#222]">Know a business that needs a website or product ads? Introduce us. For every referred project that goes ahead, you get {reward}.</p>
+    <Block id="refer" win={t.refer.win} kicker={t.refer.kicker} title={t.refer.title(r)}>
+      <p className="mt-3 max-w-2xl text-[17px] text-[#222]">{t.refer.intro(r)}</p>
       <ol className="mt-6 grid gap-4 sm:grid-cols-3">
-        {[['Introduce us', 'Send them my link, or send me their name and how to reach them.'],
-          ['They start a project', 'I take it from there: free website check, plan and fixed quote.'],
-          ['You get your reward', `${reward[0].toUpperCase()}${reward.slice(1)}, paid once their project is paid.`]].map(([t, d]) => (
-          <li key={t} className="xp-inset p-5">
-            <h3 className="text-lg font-bold text-black">{t}</h3>
+        {t.refer.steps(r).map(([title, d]) => (
+          <li key={title} className="xp-inset p-5">
+            <h3 className="text-lg font-bold text-black">{title}</h3>
             <p className="mt-1 text-[15px] text-[#222]">{d}</p>
           </li>
         ))}
       </ol>
       <div className="mt-8 flex flex-wrap gap-3">
-        <a className="xp-btn xp-btn-lg xp-btn-default" href={`mailto:${SITE.email}?subject=${encodeURIComponent('Client referral')}`}>Refer a client by email</a>
+        <a className="xp-btn xp-btn-lg xp-btn-default" href={`mailto:${SITE.email}?subject=${encodeURIComponent(t.refer.subject)}`}>{t.refer.email}</a>
         <DirectButtons compact />
       </div>
     </Block>
@@ -186,16 +198,17 @@ export function Referral() {
 }
 
 /** Web Design & Development portfolio: one card per real website, with a live demo button. */
-export function LiveDemos({ ids, title = 'Web design & development: live demos', headingLevel = 2 }) {
-  const sites = PORTFOLIO.filter((p) => p.category === 'websites' && (!ids || ids.includes(p.id)))
+export function LiveDemos({ ids, title, headingLevel = 2 }) {
+  const { t, lang } = useI18n()
+  const sites = PORTFOLIO.filter((x) => x.category === 'websites' && (!ids || ids.includes(x.id))).map((x) => (lang === 'ru' && x.ru ? { ...x, ...x.ru } : x))
   const H = headingLevel === 1 ? 'h1' : 'h2'
   return (
     <section id="websites" className="scroll-mt-16 py-10 sm:py-14" aria-labelledby="demos-title">
       <div className="wrap">
-        <XpWindow title="My Websites" bodyClassName="p-5 sm:p-8">
-          <p className="xp-kicker">Portfolio</p>
-          <H id="demos-title" className="pixel mt-2 text-4xl leading-tight text-[#003399] sm:text-5xl">{title}</H>
-          <p className="mt-3 max-w-2xl text-[17px] text-[#222]">Real websites you can open and try on your own phone.</p>
+        <XpWindow title={t.demos.win} bodyClassName="p-5 sm:p-8">
+          <p className="xp-kicker">{t.demos.kicker}</p>
+          <H id="demos-title" className="pixel mt-2 text-4xl leading-tight text-[#003399] sm:text-5xl">{title || t.demos.title}</H>
+          <p className="mt-3 max-w-2xl text-[17px] text-[#222]">{t.demos.intro}</p>
           <div className="mt-8 grid gap-6 md:grid-cols-2">
             {sites.map((s) => (
               <motion.article key={s.id} {...reveal} className="xp-inset flex flex-col overflow-hidden">
@@ -204,12 +217,12 @@ export function LiveDemos({ ids, title = 'Web design & development: live demos',
                   {s.kind && <p className="text-sm font-bold text-[#2f62c8]">{s.kind}</p>}
                   <h3 className="pixel mt-1 text-3xl text-black">{s.title}</h3>
                   <dl className="mt-3 grid gap-3 text-[16px] text-[#1a1a1a]">
-                    <div><dt className="font-bold">Goal</dt><dd>{s.goal}</dd></div>
-                    <div><dt className="font-bold">What I built</dt><dd>{s.built}</dd></div>
+                    <div><dt className="font-bold">{t.demos.goal}</dt><dd>{s.goal}</dd></div>
+                    <div><dt className="font-bold">{t.demos.built}</dt><dd>{s.built}</dd></div>
                   </dl>
                   <div className="mt-auto pt-5">
                     <a href={s.url} target="_blank" rel="noopener" data-demo={s.id} className="xp-btn xp-btn-lg xp-btn-default">
-                      View live demo <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
+                      {t.demos.view} <span aria-hidden="true">↗</span><span className="sr-only">{t.demos.newTab}</span>
                     </a>
                   </div>
                 </div>
@@ -222,20 +235,48 @@ export function LiveDemos({ ids, title = 'Web design & development: live demos',
   )
 }
 
-/** Internal links to related service pages. */
-export function RelatedLinks({ slugs, title = 'Related services' }) {
-  const list = slugs.map((sl) => SERVICES.find((s) => s.slug === sl)).filter(Boolean)
+/** Internal links to related service pages (slugs in the current language). */
+export function RelatedLinks({ slugs, title }) {
+  const { t, c, p } = useI18n()
+  const list = slugs.map((sl) => c.SERVICES.find((s) => s.slug === sl)).filter(Boolean)
   return (
     <section className="py-10" aria-labelledby="related-title">
       <div className="wrap">
         <div className="xp-panel p-5 sm:p-6">
-          <h2 id="related-title" className="pixel text-3xl text-[#003399]">{title}</h2>
+          <h2 id="related-title" className="pixel text-3xl text-[#003399]">{title || t.related.title}</h2>
           <ul className="mt-4 grid gap-3 sm:grid-cols-3">
             {list.map((s) => (
               <li key={s.id}>
-                <Link to={`/services/${s.slug}`} className="xp-inset block h-full p-4 hover:bg-[#f3f7ff]">
+                <Link to={p.service(s.slug)} className="xp-inset block h-full p-4 hover:bg-[#f3f7ff]">
                   <span className="font-bold text-[#003399]">{s.name} →</span>
                   <span className="mt-1 block text-[15px] text-black">{s.headline}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** Industries grid: links to every industry page in the current language. */
+export function Industries({ exclude }) {
+  const { t, c, p } = useI18n()
+  const list = c.NICHES.filter((n) => n.kind === 'industry' && n.id !== exclude)
+  return (
+    <section id="industries" className="scroll-mt-16 py-10 sm:py-14" aria-labelledby="industries-title">
+      <div className="wrap">
+        <div className="xp-panel p-5 sm:p-7">
+          <p className="xp-kicker">{t.industries.kicker}</p>
+          <h2 id="industries-title" className="pixel mt-2 text-4xl leading-tight text-[#003399] sm:text-5xl">{t.industries.title}</h2>
+          <p className="mt-3 max-w-2xl text-[17px] text-[#222]">{t.industries.intro}</p>
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {list.map((n) => (
+              <li key={n.id}>
+                <Link to={p.niche(n.slug)} className="xp-inset block h-full p-4 hover:bg-[#f3f7ff]">
+                  <span className="font-bold text-[#003399]">{n.name} →</span>
+                  <span className="mt-1 block text-[15px] text-black">{n.kicker}</span>
                 </Link>
               </li>
             ))}

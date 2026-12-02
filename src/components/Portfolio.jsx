@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, m as motion } from 'framer-motion'
 import { PORTFOLIO, FILTERS } from '../data/portfolio.js'
 import { EASE } from '../lib/motion.js'
+import { useI18n } from '../i18n.jsx'
 
 const M = '/media'
 const thumbOf = (item) => {
@@ -12,6 +13,7 @@ const thumbOf = (item) => {
 
 
 export function WorkCard({ item, onOpen, i = 0 }) {
+  const L = useI18n().t.portfolio
   const ref = useRef()
   const vid = item.media?.[0]?.kind === 'video' ? item.media[0] : null
   // Video cards play a silent preview while on screen (not on reduce-motion)
@@ -31,7 +33,7 @@ export function WorkCard({ item, onOpen, i = 0 }) {
       initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }}
       transition={{ duration: 0.55, ease: EASE, delay: Math.min(i * 0.04, 0.3) }}
       className="lift zoom group relative block w-full overflow-hidden rounded-2xl bg-panel text-left"
-      aria-label={`${item.title}. ${vid ? 'Play video' : isSet ? `View ${item.media.length} images` : 'View larger'}`}>
+      aria-label={`${item.title}. ${vid ? L.play : isSet ? L.images(item.media.length) : L.larger}`}>
       <div className="relative" style={{ aspectRatio: '4/5' }}>
         {vid ? (
           <video src={`${M}/video/${vid.id}-loop.mp4`} poster={thumbOf(item)} muted loop playsInline preload="none" className="absolute inset-0 h-full w-full object-cover" />
@@ -51,6 +53,7 @@ export function WorkCard({ item, onOpen, i = 0 }) {
 }
 
 export function Lightbox({ item, onClose }) {
+  const L = useI18n().t.portfolio
   const [idx, setIdx] = useState(0)
   const media = item?.media || (item?.shots ? [{ id: 'site', kind: 'site' }] : [])
   const touch = useRef(null)
@@ -79,7 +82,7 @@ export function Lightbox({ item, onClose }) {
             <div className="min-w-0">
               <p className="truncate font-semibold">{item.title}</p>
             </div>
-            <button ref={closeBtn} type="button" onClick={onClose} className="btn btn-ghost !min-h-[44px] shrink-0 !px-4" aria-label="Close">Close ✕</button>
+            <button ref={closeBtn} type="button" onClick={onClose} className="btn btn-ghost !min-h-[44px] shrink-0 !px-4" aria-label={L.close}>{L.close} ✕</button>
           </div>
           <div className="relative flex min-h-0 flex-1 items-center justify-center px-4 pb-4"
             onTouchStart={(e) => { touch.current = e.touches[0].clientX }}
@@ -106,9 +109,9 @@ export function Lightbox({ item, onClose }) {
             </AnimatePresence>
             {media.length > 1 && (
               <>
-                <button type="button" aria-label="Previous image" disabled={idx === 0} onClick={() => setIdx(idx - 1)}
+                <button type="button" aria-label={L.prev} disabled={idx === 0} onClick={() => setIdx(idx - 1)}
                   className="btn btn-ghost absolute left-3 top-1/2 hidden !h-12 !w-12 -translate-y-1/2 !p-0 disabled:opacity-30 sm:flex">←</button>
-                <button type="button" aria-label="Next image" disabled={idx === media.length - 1} onClick={() => setIdx(idx + 1)}
+                <button type="button" aria-label={L.next} disabled={idx === media.length - 1} onClick={() => setIdx(idx + 1)}
                   className="btn btn-ghost absolute right-3 top-1/2 hidden !h-12 !w-12 -translate-y-1/2 !p-0 disabled:opacity-30 sm:flex">→</button>
               </>
             )}
@@ -116,7 +119,7 @@ export function Lightbox({ item, onClose }) {
           {media.length > 1 && (
             <div className="flex items-center justify-center gap-1.5 pb-[max(20px,env(safe-area-inset-bottom))]" aria-live="polite">
               {media.map((m, i) => (
-                <button key={m.id} type="button" onClick={() => setIdx(i)} aria-label={`Image ${i + 1} of ${media.length}`}
+                <button key={m.id} type="button" onClick={() => setIdx(i)} aria-label={L.of(i + 1, media.length)}
                   className="flex h-11 min-w-7 items-center justify-center px-0.5">
                   <span className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 ${i === idx ? 'w-6 bg-sky' : 'w-1.5 bg-white/30'}`} />
                 </button>

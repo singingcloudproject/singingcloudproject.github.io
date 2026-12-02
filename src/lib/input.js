@@ -24,7 +24,23 @@ export function useTouch() {
   return touch
 }
 
-/** The right words for the visitor's device. */
-export const verbs = (touch) => touch
-  ? { act: 'Tap', look: 'Drag or swipe to look all around.' }
-  : { act: 'Click', look: 'Click and drag to look all around.' }
+/** The right words for the visitor's device and language (the hero and the cloud guide speak these). */
+export function verbs(touch, lang = 'en') {
+  if (lang === 'ru') {
+    return {
+      act: 'Нажмите', look: touch ? 'Проведите пальцем, чтобы осмотреться вокруг.' : 'Зажмите и потяните мышью, чтобы осмотреться вокруг.',
+      openCloud: 'Нажмите на облако, чтобы открыть его.', psst: 'Пс-с… Нажмите на облако и посмотрите, что я делаю.',
+      swipeOk: 'Ничего страшного, осматриваться можно и пальцем.', tilt: 'Теперь наклоняйте и поворачивайте телефон, чтобы осмотреться.',
+      service: 'Есть вопросы? Ответы и цены ниже, или просто напишите мне.', work: 'Все эти работы сделаны в облаках. Нажмите на любую, чтобы увеличить.',
+      contact: 'Напишите пару строк, я обязательно отвечу.', notSure: 'Не знаете, с чего начать? Попросите бесплатную проверку сайта.',
+    }
+  }
+  const act = touch ? 'Tap' : 'Click'
+  return {
+    act, look: touch ? 'Drag or swipe to look all around.' : 'Click and drag to look all around.',
+    openCloud: `${act} a cloud to open it.`, psst: `Psst... ${act} a cloud and see what I do.`,
+    swipeOk: 'No problem, you can still swipe to look around.', tilt: 'Now tilt and turn your phone to look around.',
+    service: 'Questions about this? The answers and prices are below, or send me a message.', work: `Everything here was made in the clouds. ${act} any piece to see it big.`,
+    contact: 'Write me a few lines. I’ll make sure it reaches the studio.', notSure: 'Not sure where to start? Ask me for a free website check.',
+  }
+}

@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { m as motion } from 'framer-motion'
 import { SITE, CONTACTS, igLink, tgLink, waLink } from '../config/site.js'
-import { SERVICES } from '../data/services.js'
 import { BrandIcon } from './Brand.jsx'
 import { XpWindow } from './Xp.jsx'
 import { reveal } from '../lib/motion.js'
 import { track } from '../lib/analytics.js'
+import { useI18n } from '../i18n.jsx'
 
 // Quick message buttons: WhatsApp (once the number is set), Instagram DM and Telegram.
 export function DirectButtons({ className = '', compact = false }) {
+  const { t } = useI18n()
   return (
     <div className={`flex flex-wrap gap-3 ${className}`}>
       {waLink && (
@@ -17,10 +18,10 @@ export function DirectButtons({ className = '', compact = false }) {
         </a>
       )}
       <a className="xp-btn xp-btn-lg" href={igLink} target="_blank" rel="noopener">
-        <BrandIcon name="instagram" size={20} /> {compact ? 'Instagram' : 'DM on Instagram'}
+        <BrandIcon name="instagram" size={20} /> {compact ? 'Instagram' : t.contact.ig}
       </a>
       <a className="xp-btn xp-btn-lg" href={tgLink} target="_blank" rel="noopener">
-        <BrandIcon name="telegram" size={20} /> {compact ? 'Telegram' : 'Message on Telegram'}
+        <BrandIcon name="telegram" size={20} /> {compact ? 'Telegram' : t.contact.tg}
       </a>
     </div>
   )
@@ -28,6 +29,8 @@ export function DirectButtons({ className = '', compact = false }) {
 
 /** The Formspree form. `check` turns it into the free website check request. */
 export function EnquiryForm({ defaultService = '', check = false }) {
+  const { t, c, lang } = useI18n()
+  const f = t.form
   const [state, setState] = useState('idle') // idle | sending | sent | error
   async function onSubmit(e) {
     e.preventDefault()
@@ -38,56 +41,57 @@ export function EnquiryForm({ defaultService = '', check = false }) {
         method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' },
       })
       setState(res.ok ? 'sent' : 'error')
-      if (res.ok) { form.reset(); track('generate_lead', { form: check ? 'website_check' : 'enquiry' }) }
+      if (res.ok) { form.reset(); track('generate_lead', { form: check ? 'website_check' : 'enquiry', language: lang }) }
     } catch { setState('error') }
   }
   if (state === 'sent') {
     return (
       <div className="xp-panel p-8 text-center" role="status">
-        <p className="pixel text-3xl text-[#003399]">{check ? 'Got it. Your 3 fixes are on the way.' : 'Thank you, I’ll get back to you soon.'}</p>
+        <p className="pixel text-3xl text-[#003399]">{check ? f.sentCheck : f.sent}</p>
       </div>
     )
   }
   return (
     <form onSubmit={onSubmit} className="grid gap-4">
-      <input type="hidden" name="_subject" value={check ? 'Free website check request: Singing Cloud Project' : 'New project enquiry: Singing Cloud Project'} />
+      <input type="hidden" name="_subject" value={check ? f.subjCheck : f.subj} />
+      <input type="hidden" name="language" value={lang} />
       <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="xp-label">Your name
-          <input required name="name" autoComplete="name" className="xp-input" placeholder="First name is fine" />
+        <label className="xp-label">{f.name}
+          <input required name="name" autoComplete="name" className="xp-input" placeholder={f.namePh} />
         </label>
-        <label className="xp-label">Email
-          <input required type="email" name="email" autoComplete="email" className="xp-input" placeholder="So I can reply" />
+        <label className="xp-label">{f.email}
+          <input required type="email" name="email" autoComplete="email" className="xp-input" placeholder={f.emailPh} />
         </label>
       </div>
       {check ? (
         <>
-          <label className="xp-label">Your website (or Instagram, if you don’t have a site yet)
-            <input required name="website" inputMode="url" className="xp-input" placeholder="yourbusiness.com or @yourbusiness" />
+          <label className="xp-label">{f.site}
+            <input required name="website" inputMode="url" className="xp-input" placeholder={f.sitePh} />
           </label>
-          <label className="xp-label">What should your website do better? (optional)
-            <textarea name="message" rows={3} className="xp-input" placeholder="For example: more bookings, more orders, show up on Google" />
+          <label className="xp-label">{f.better}
+            <textarea name="message" rows={3} className="xp-input" placeholder={f.betterPh} />
           </label>
         </>
       ) : (
         <>
-          <label className="xp-label">What do you need?
+          <label className="xp-label">{f.need}
             <select name="service" defaultValue={defaultService} className="xp-input">
-              <option value="">Not sure yet, let’s talk</option>
-              {SERVICES.map((s) => <option key={s.id} value={s.name}>{s.name}</option>)}
+              <option value="">{f.notSure}</option>
+              {c.SERVICES.map((s) => <option key={s.id} value={s.name}>{s.name}</option>)}
             </select>
           </label>
-          <label className="xp-label">Tell me about your project
-            <textarea required name="message" rows={4} className="xp-input" placeholder="Your business, what you’d like to make, and any deadline" />
+          <label className="xp-label">{f.project}
+            <textarea required name="message" rows={4} className="xp-input" placeholder={f.projectPh} />
           </label>
         </>
       )}
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" className="xp-btn xp-btn-lg xp-btn-default" disabled={state === 'sending'}>
-          {state === 'sending' ? 'Sending…' : check ? 'Send me my 3 fixes' : 'Send my enquiry'}
+          {state === 'sending' ? f.sending : check ? f.sendCheck : f.send}
         </button>
         {state === 'error' && (
-          <p className="text-sm text-[#b00000]" role="alert">That didn’t send. Please try again, or email <a className="underline" href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+          <p className="text-sm text-[#b00000]" role="alert">{f.error} <a className="underline" href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
         )}
       </div>
     </form>
@@ -95,6 +99,7 @@ export function EnquiryForm({ defaultService = '', check = false }) {
 }
 
 export function ContactLinks({ className = '' }) {
+  const { t } = useI18n()
   return (
     <ul className={`grid gap-2 ${className}`}>
       {CONTACTS.map((c) => (
@@ -104,12 +109,13 @@ export function ContactLinks({ className = '' }) {
           </a>
         </li>
       ))}
-      <li><a className="xp-link inline-flex items-center gap-2.5" href={`mailto:${SITE.email}`}><span aria-hidden="true" className="inline-block w-[22px] text-center text-lg">✉</span> <span><b>Email</b> {SITE.email}</span></a></li>
+      <li><a className="xp-link inline-flex items-center gap-2.5" href={`mailto:${SITE.email}`}><span aria-hidden="true" className="inline-block w-[22px] text-center text-lg">✉</span> <span><b>{t.menu.email}</b> {SITE.email}</span></a></li>
     </ul>
   )
 }
 
-export function ContactSection({ service, title = 'Ready for a website that sells?', headingLevel = 2 }) {
+export function ContactSection({ service, title, headingLevel = 2 }) {
+  const { t } = useI18n()
   const H = headingLevel === 1 ? 'h1' : 'h2'
   return (
     <section id="contact" className="relative py-20 sm:py-28" aria-labelledby="contact-title">
@@ -117,9 +123,9 @@ export function ContactSection({ service, title = 'Ready for a website that sell
         <motion.div {...reveal}>
           <XpWindow title="New Message - Singing Cloud Project" bodyClassName="grid gap-10 p-5 sm:p-8 lg:grid-cols-[1fr_1.15fr] lg:gap-14">
             <div>
-              <p className="xp-kicker">Start your project</p>
-              <H id="contact-title" className="pixel mt-3 text-4xl leading-tight text-[#003399] sm:text-5xl">{title}</H>
-              <p className="mt-4 max-w-md text-[17px] text-[#222]">Tell me about your business and what you want more of: orders, bookings or enquiries. I’ll reply with ideas, the next steps and a price. The first chat is free.</p>
+              <p className="xp-kicker">{t.contact.kicker}</p>
+              <H id="contact-title" className="pixel mt-3 text-4xl leading-tight text-[#003399] sm:text-5xl">{title || t.contact.title}</H>
+              <p className="mt-4 max-w-md text-[17px] text-[#222]">{t.contact.intro}</p>
               <DirectButtons className="mt-6" />
               <ContactLinks className="mt-6" />
             </div>

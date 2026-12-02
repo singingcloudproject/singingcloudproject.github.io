@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { AnimatePresence, m as motion } from 'framer-motion'
 import { isTouch, useTouch, verbs } from '../lib/input.js'
+import { langOf } from '../i18n.jsx'
 import { chime } from '../lib/sound.js'
 
 /* The little singing cloud that travels with the visitor and talks in XP-style balloon tips. */
@@ -14,9 +15,9 @@ export function say(text, { sound = true } = {}) {
 
 // (the home page line comes from the hero, once the 360° scene has loaded)
 const ROUTE_LINES = [
-  [/^\/services\//, () => 'Questions about this? The answers and prices are below, or send me a message.'],
-  [/^\/work/, (act) => `Everything here was made in the clouds. ${act} any piece to see it big.`],
-  [/^\/contact/, () => 'Write me a few lines. I’ll make sure it reaches the studio.'],
+  [/^(\/ru)?\/(services|uslugi)\//, 'service'],
+  [/^\/work/, 'work'],
+  [/^(\/contact|\/ru\/kontakty)/, 'contact'],
 ]
 
 export default function Companion() {
@@ -24,7 +25,7 @@ export default function Companion() {
   const [text, setText] = useState('')
   const [open, setOpen] = useState(false)
   const timer = useRef()
-  const v = verbs(useTouch())
+  const v = verbs(useTouch(), langOf(pathname))
 
   const show = (t, sound = true) => {
     setText(t); setOpen(true)
@@ -42,18 +43,18 @@ export default function Companion() {
   useEffect(() => {
     const line = ROUTE_LINES.find(([re]) => re.test(pathname))?.[1]
     if (!line) return
-    const t = setTimeout(() => show(line(verbs(isTouch()).act), false), pathname === '/' ? 900 : 700)
+    const t = setTimeout(() => show(verbs(isTouch(), langOf(pathname))[line], false), 700)
     return () => clearTimeout(t)
   }, [pathname])
 
   // on the home page, chat about the services when they scroll into view
   useEffect(() => {
-    if (pathname !== '/') return
+    if (pathname !== '/' && pathname !== '/ru/' && pathname !== '/ru') return
     const el = document.getElementById('services')
     if (!el) return
     let said = false
     const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !said) { said = true; show(`Not sure where to start? Ask me for a free website check.`, false) }
+      if (e.isIntersecting && !said) { said = true; show(verbs(isTouch(), langOf(pathname)).notSure, false) }
     }, { threshold: 0.35 })
     io.observe(el)
     return () => io.disconnect()
@@ -74,7 +75,7 @@ export default function Companion() {
         </AnimatePresence>
       </div>
       <button type="button" className="companion-cloud pointer-events-auto block" aria-label={`Your cloud guide. ${v.act} for a tip.`}
-        onClick={() => (open ? setOpen(false) : show(text || `Psst... ${v.act} a cloud and see what I do.`))}>
+        onClick={() => (open ? setOpen(false) : show(text || v.psst))}>
         <img src="/media/ui/companion.webp" alt="" width="104" height="70" className="h-auto w-[62px] md:w-[104px]" draggable="false" />
       </button>
     </div>

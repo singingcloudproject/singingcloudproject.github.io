@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { XpWindow } from './Xp.jsx'
 import { BrandIcon } from './Brand.jsx'
 import { SITE } from '../config/site.js'
+import { useLang } from '../i18n.jsx'
 
 /*
   "Share" button. Phones, tablets and many computers open their own share sheet (Web Share API).
@@ -36,6 +37,7 @@ async function copyText(text) {
 }
 
 function SharePanel({ onClose }) {
+  const ru = useLang() === 'ru'
   const panel = useRef()
   const [copied, setCopied] = useState(null) // null | true | false
   useEffect(() => {
@@ -50,18 +52,18 @@ function SharePanel({ onClose }) {
 
   return createPortal(
     <div className="fixed inset-0 z-[70] flex items-end justify-center p-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:items-center" role="presentation">
-      <button type="button" className="absolute inset-0 h-full w-full cursor-default bg-black/35" aria-label="Close sharing" tabIndex={-1} onClick={onClose} />
+      <button type="button" className="absolute inset-0 h-full w-full cursor-default bg-black/35" aria-label={ru ? 'Закрыть' : 'Close sharing'} tabIndex={-1} onClick={onClose} />
       <div ref={panel} className="relative w-full max-w-[400px]">
         <XpWindow title="Share Singing Cloud Project" titleId="share-title" as="div" role="dialog" aria-modal="true" onClose={onClose} bodyClassName="p-4">
           <div className="flex gap-2">
-            <input className="xp-input min-w-0 flex-1 !py-2 text-[15px]" value={URL_} readOnly aria-label="Website address" onFocus={(ev) => ev.target.select()} />
-            <button type="button" data-first className="xp-btn xp-btn-lg xp-btn-default shrink-0" onClick={copy}>Copy link</button>
+            <input className="xp-input min-w-0 flex-1 !py-2 text-[15px]" value={URL_} readOnly aria-label={ru ? 'Адрес сайта' : 'Website address'} onFocus={(ev) => ev.target.select()} />
+            <button type="button" data-first className="xp-btn xp-btn-lg xp-btn-default shrink-0" onClick={copy}>{ru ? 'Копировать ссылку' : 'Copy link'}</button>
           </div>
           <p className="mt-2 min-h-[22px] text-[14px] font-bold text-[#2e8b22]" role="status" aria-live="polite">
             {copied === true && '✓ Link copied!'}
-            {copied === false && <span className="text-[#b00]">Couldn’t copy. Press and hold the address to copy it.</span>}
+            {copied === false && <span className="text-[#b00]">{ru ? 'Не получилось скопировать. Нажмите и удерживайте адрес.' : 'Couldn’t copy. Press and hold the address to copy it.'}</span>}
           </p>
-          <ul className="mt-1 grid grid-cols-2 gap-2" aria-label="Share on">
+          <ul className="mt-1 grid grid-cols-2 gap-2" aria-label={ru ? 'Поделиться в' : 'Share on'}>
             {TARGETS.map((t) => (
               <li key={t.id}>
                 <a href={t.href} target={t.id === 'email' || t.id === 'sms' ? undefined : '_blank'} rel="noopener noreferrer"
@@ -81,6 +83,7 @@ function SharePanel({ onClose }) {
 
 /** variant "tray" = header button, "button" = XP button (footer) */
 export default function ShareButton({ variant = 'button', className = '' }) {
+  const ru = useLang() === 'ru'
   const [open, setOpen] = useState(false)
   const share = async () => {
     if (navigator.share) {
@@ -97,7 +100,7 @@ export default function ShareButton({ variant = 'button', className = '' }) {
   return (
     <>
       {variant === 'tray'
-        ? <button type="button" className={`xp-tray-btn ${className}`} onClick={share} aria-label="Share this website" aria-haspopup="dialog">{icon}<span className="hidden text-[13px] font-bold text-white sm:inline">Share</span></button>
+        ? <button type="button" className={`xp-tray-btn ${className}`} onClick={share} aria-label={ru ? 'Поделиться сайтом' : 'Share this website'} aria-haspopup="dialog">{icon}<span className="hidden text-[13px] font-bold text-white sm:inline">{ru ? 'Поделиться' : 'Share'}</span></button>
         : <button type="button" className={`xp-btn xp-btn-lg ${className}`} onClick={share} aria-haspopup="dialog">{icon} Share this website</button>}
       {open && <SharePanel onClose={() => setOpen(false)} />}
     </>

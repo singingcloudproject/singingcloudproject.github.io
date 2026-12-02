@@ -11,7 +11,7 @@ import { SITE } from '../config/site.js'
 */
 const URL_ = SITE.url
 const TITLE = 'Singing Cloud Project'
-const TEXT = 'Step into a 360° cloud world and see websites, AI assistants and product ads by Singing Cloud Project.'
+const TEXT = 'Step into a 360° cloud world and see websites that sell and product ads by Singing Cloud Project.'
 const e = encodeURIComponent
 
 const TARGETS = [

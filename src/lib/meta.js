@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 const BASE = 'Singing Cloud Project'
-export const HOME_TITLE = `${BASE} · Websites, AI & Product Ads`
+export const HOME_TITLE = `Websites That Sell & Product Ads · ${BASE}`
+export const HOME_DESC = 'Websites that rank on Google and turn visitors into enquiries, plus product ads: AI product photos, videos and storyboards. Free website check.'
 const ORIGIN = 'https://singingcloudproject.com'
 const set = (sel, attr, v) => document.querySelector(sel)?.setAttribute(attr, v)
 

@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { m as motion } from 'framer-motion'
 import PortfolioGrid from '../components/Portfolio.jsx'
 import { ContactSection } from '../components/Contact.jsx'
 import { reveal } from '../lib/motion.js'

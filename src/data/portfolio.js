@@ -3,7 +3,7 @@
 // To add work: put the original in media-source/, add an entry here, run `npm run media`.
 //
 // category: 'ai-videos' | 'ai-photos' | 'carousels' | 'websites'  (the portfolio filters)
-// services: which service pages show it: 'websites' | 'automation' | 'ads'
+// services: 'ads' = shown as examples on the Product Ads page; 'websites' = a live demo card (see the Websites section below)
 // ─────────────────────────────────────────────────────────────────────────────
 
 const photo = (id, src, alt) => ({ id, src, alt, kind: 'photo' })
@@ -78,10 +78,15 @@ export const PORTFOLIO = [
       ['whip-2', 'IMG_1346.jpg', 'A yellow tube resting on whipped cream in a silver coupe'],
       ['whip-3', 'IMG_1349.jpg', 'Honey pouring down a sage-green hand cream tube between figs']].map(([id, f, alt]) => photo(id, `campaign/${f}`, alt)) },
 
-  // ── Websites ──────────────────────────────────────────────
+  // ── Websites (live demo cards) ────────────────────────────
+  // To add one: run `npm run capture -- <url> <name>`, then copy this entry and change the text.
+  // goal = what the site had to achieve; built = what was made. Only real projects.
   { id: 'jewelry-store', title: 'Luxury jewelry store', category: 'websites', services: ['websites'],
     alt: 'The luxury jewelry store website on a phone and a laptop',
     url: 'https://singingcloudproject.com/jewelry-store-demo/',
+    kind: 'Concept demo · Online shop',
+    goal: 'Make a jewelry boutique feel as premium online as it does in person, and turn browsing into enquiries.',
+    built: 'Cinematic scroll story, a 360° virtual store with glowing display cases, a filterable catalogue with product pages, and a contact form. Mobile-first.',
     description: 'A boutique you can step into: a cinematic scroll journey, a 360° store with glowing display cases, and a full catalogue.',
     tags: ['360° store', 'Mobile-first', 'Cinematic animations', 'Contact form', 'Filters & product pages'],
     shots: { phone: 'sites/jewelry-phone.webp', phoneTall: 'sites/jewelry-phone-tall.webp', desktop: 'sites/jewelry-desktop.webp', video: 'sites/jewelry-scroll.mp4' } },

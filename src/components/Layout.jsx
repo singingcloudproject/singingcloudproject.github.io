@@ -7,13 +7,16 @@ import ShareButton from './Share.jsx'
 import BlackFriday from './BlackFriday.jsx'
 import { ContactLinks } from './Contact.jsx'
 import { SERVICES } from '../data/services.js'
-import { SITE, CONTACTS, igLink, tgLink } from '../config/site.js'
+import { NICHES } from '../data/niches.js'
+import { SITE, CONTACTS, igLink, tgLink, waLink } from '../config/site.js'
 import { setSound, onSoundChange, soundOn } from '../lib/sound.js'
 
 const NAV = [
   { to: '/#services', label: 'Services' },
+  { to: '/#websites', label: 'Live demos' },
   { to: '/work', label: 'Work' },
-  { to: '/#websites', label: 'Websites' },
+  { to: '/blog', label: 'Blog' },
+  { to: '/free-website-check', label: 'Free check' },
   { to: '/contact', label: 'Contact' },
 ]
 
@@ -70,8 +73,11 @@ function StartMenu({ onClose }) {
           <ul className="start-menu-left">
             <li><Link to="/" onClick={onClose}>Home</Link></li>
             {SERVICES.map((s) => <li key={s.id}><Link to={`/services/${s.slug}`} onClick={onClose}>{s.name}</Link></li>)}
+            {NICHES.map((n) => <li key={n.slug}><Link to={`/${n.slug}`} onClick={onClose}>Websites: {n.name}</Link></li>)}
+            <li><Link to="/#websites" onClick={onClose}>Live demos</Link></li>
             <li><Link to="/work" onClick={onClose}>Work</Link></li>
-            <li><Link to="/#websites" onClick={onClose}>Websites</Link></li>
+            <li><Link to="/blog" onClick={onClose}>Blog</Link></li>
+            <li><Link to="/free-website-check" onClick={onClose}><b>Free website check</b></Link></li>
             <li><Link to="/contact" onClick={onClose}><b>Contact</b></Link></li>
           </ul>
           <ul className="start-menu-right">
@@ -101,8 +107,8 @@ function Header() {
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:bg-white focus:px-4 focus:py-2 focus:text-black">Skip to content</a>
         <div className="wrap flex h-[52px] items-center justify-between gap-3">
           <Link to="/" aria-label="Singing Cloud Project, home" className="min-w-0"><LogoMark /></Link>
-          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
-            {NAV.map((n) => <NavLink key={n.to} to={n.to} className="xp-nav">{n.label}</NavLink>)}
+          <nav aria-label="Main" className="hidden items-center gap-1 xl:flex">
+            {NAV.map((n) => <NavLink key={n.to} to={n.to} className="xp-nav whitespace-nowrap">{n.label}</NavLink>)}
           </nav>
           <div className="flex items-center gap-1.5">
             {/* phones: Share sits in the bottom taskbar instead, so the logo keeps its room */}
@@ -130,8 +136,10 @@ function MobileBar() {
   return (
     <div className="xp-taskbar fixed inset-x-0 bottom-0 z-30 px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 md:hidden">
       <div className="flex items-center gap-2">
-        <Link to="/contact" className="xp-start flex-1">Start your project</Link>
-        <a className="xp-tray-btn" href={igLink} target="_blank" rel="noopener" aria-label="Message on Instagram"><BrandIcon name="instagram" size={24} /></a>
+        <Link to="/contact" className="xp-start flex-1">Message me</Link>
+        {waLink
+          ? <a className="xp-tray-btn" href={waLink} target="_blank" rel="noopener" aria-label="Message on WhatsApp"><BrandIcon name="whatsapp" size={24} /></a>
+          : <a className="xp-tray-btn" href={igLink} target="_blank" rel="noopener" aria-label="Message on Instagram"><BrandIcon name="instagram" size={24} /></a>}
         <a className="xp-tray-btn" href={tgLink} target="_blank" rel="noopener" aria-label="Message on Telegram"><BrandIcon name="telegram" size={24} /></a>
         <ShareButton variant="tray" />
       </div>
@@ -142,15 +150,24 @@ function MobileBar() {
 function Footer() {
   return (
     <footer className="xp-footer pb-28 pt-12 md:pb-10">
-      <div className="wrap grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div className="wrap grid gap-10 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
         <div>
           <LogoMark />
-          <p className="mt-4 max-w-sm text-[15px] text-white/90">Websites & SEO, automation & AI assistants, and product ads. Working with clients worldwide, fully online.</p>
+          <p className="mt-4 max-w-sm text-[15px] text-white">Websites that sell, SEO and product ads for small businesses and product brands. Working with clients worldwide, in English and Russian.</p>
+          <Link to="/free-website-check" className="xp-btn xp-btn-default mt-5">Get a free website check</Link>
         </div>
         <div>
           <p className="xp-footer-title">Services</p>
           <ul className="mt-3 grid gap-2">
-            {SERVICES.map((s) => <li key={s.id}><Link className="text-white/90 underline-offset-4 hover:underline" to={`/services/${s.slug}`}>{s.name}</Link></li>)}
+            {SERVICES.map((s) => <li key={s.id}><Link className="text-white underline-offset-4 hover:underline" to={`/services/${s.slug}`}>{s.name}</Link></li>)}
+          </ul>
+        </div>
+        <div>
+          <p className="xp-footer-title">Who it’s for</p>
+          <ul className="mt-3 grid gap-2">
+            {NICHES.map((n) => <li key={n.slug}><Link className="text-white underline-offset-4 hover:underline" to={`/${n.slug}`}>{n.title}</Link></li>)}
+            <li><Link className="text-white underline-offset-4 hover:underline" to="/blog">Blog</Link></li>
+            <li><Link className="text-white underline-offset-4 hover:underline" to="/#refer">Refer a client</Link></li>
           </ul>
         </div>
         <div>

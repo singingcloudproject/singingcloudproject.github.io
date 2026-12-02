@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m as motion } from 'framer-motion'
 import { isTouch, useTouch, verbs } from '../lib/input.js'
 import { chime } from '../lib/sound.js'
 
@@ -14,7 +14,7 @@ export function say(text, { sound = true } = {}) {
 
 // (the home page line comes from the hero, once the 360° scene has loaded)
 const ROUTE_LINES = [
-  [/^\/services\//, () => 'This is one of the three things I do best. Like it? Send me a message below.'],
+  [/^\/services\//, () => 'Questions about this? The answers and prices are below, or send me a message.'],
   [/^\/work/, (act) => `Everything here was made in the clouds. ${act} any piece to see it big.`],
   [/^\/contact/, () => 'Write me a few lines. I’ll make sure it reaches the studio.'],
 ]
@@ -53,7 +53,7 @@ export default function Companion() {
     if (!el) return
     let said = false
     const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !said) { said = true; show(`These three are what I build. ${verbs(isTouch()).act} one to see more.`, false) }
+      if (e.isIntersecting && !said) { said = true; show(`Not sure where to start? Ask me for a free website check.`, false) }
     }, { threshold: 0.35 })
     io.observe(el)
     return () => io.disconnect()

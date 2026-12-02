@@ -23,15 +23,16 @@ const scene = (name, ratio, horizon, sky, ground) => ({
 const DESK = scene('desk', 0.15556, 0.52, [0.384, 0.611, 0.924], [0.234, 0.292, 0.074])
 const MOUNTAIN = scene('mountain', 0.19811, 0.5, [0.386, 0.568, 0.804], [0.353, 0.432, 0.101])
 const MOUNTAIN_YAW = 0.5 // where the far mountain sits in the wallpaper panorama (radians right of centre)
+// the three clouds: web design (left), SEO (middle), product ads (right)
 const SPOTS = [
-  { id: 'websites', yaw: -0.27, pitch: 0.12, img: 1 },
-  { id: 'automation', yaw: 0, pitch: 0.2, img: 2 },
+  { id: 'web-design', yaw: -0.27, pitch: 0.12, img: 1 },
+  { id: 'seo', yaw: 0, pitch: 0.2, img: 2 },
   { id: 'ads', yaw: 0.27, pitch: 0.12, img: 3 },
 ]
 // upright phones see a narrow slice: pull the clouds together and stagger them so all three fit
 const SPOTS_TALL = [
-  { id: 'websites', yaw: -0.15, pitch: 0.06, img: 1 },
-  { id: 'automation', yaw: 0, pitch: 0.27, img: 2 },
+  { id: 'web-design', yaw: -0.15, pitch: 0.06, img: 1 },
+  { id: 'seo', yaw: 0, pitch: 0.27, img: 2 },
   { id: 'ads', yaw: 0.15, pitch: 0.06, img: 3 },
 ]
 function useTall() {
@@ -77,7 +78,7 @@ function ServiceWindow({ s, onClose }) {
           {s.does.map((d) => <li key={d} className="flex gap-2.5 text-[15px] text-[#1a1a1a]"><span aria-hidden="true" className="xp-check">✓</span>{d}</li>)}
         </ul>
         <div className="mt-6 flex flex-wrap gap-2">
-          <Link to="/contact" state={{ service: s.name }} className="xp-btn xp-btn-lg xp-btn-default">{s.cta}</Link>
+          <Link to="/free-website-check" className="xp-btn xp-btn-lg xp-btn-default">{s.cta}</Link>
           <Link to={`/services/${s.slug}`} className="xp-btn xp-btn-lg">See the full page</Link>
         </div>
       </XpWindow>
@@ -245,7 +246,7 @@ export default function Hero() {
 
   return (
     <section ref={section} className="hero hero-h relative min-h-[560px] w-full overflow-hidden bg-[#5b8fe0]" aria-label="Welcome to Singing Cloud Project">
-      <h1 className="sr-only">Singing Cloud Project: websites & SEO, automation & AI assistants, and product ads</h1>
+      <h1 className="sr-only">Singing Cloud Project: websites that sell, SEO and product ads</h1>
 
       <Pano scene={current} look={look} hotspots={spots} onProgress={onProgress} onFail={onFail}
         interactive={stage !== 'boot' && stage !== 'flying'}
@@ -289,11 +290,15 @@ export default function Hero() {
               <div>
                 <div className="flex items-start gap-4">
                   <img src="/media/ui/companion.webp" alt="" width="64" height="35" className="mt-1 w-14 shrink-0" />
-                  <p id="exe-msg" className="text-[18px] font-bold leading-snug text-black sm:text-[19px]">Are you ready to experience my website?</p>
+                  <div>
+                    <p id="exe-msg" className="text-[18px] font-bold leading-snug text-black sm:text-[19px]">Are you ready to experience my website?</p>
+                    <p className="mt-1.5 text-[15px] leading-snug text-[#222]">I build websites that sell, and product ads that bring buyers to them.</p>
+                  </div>
                 </div>
                 <div className="mt-6 flex flex-wrap justify-end gap-2.5">
                   <button type="button" className="xp-btn xp-btn-lg xp-btn-default min-w-[96px]" onClick={fly} autoFocus>Yes</button>
                   <button type="button" className="xp-btn xp-btn-lg" onClick={skip}>Skip to services</button>
+                  <Link to="/free-website-check" className="xp-btn xp-btn-lg">Free website check</Link>
                 </div>
               </div>
             )}

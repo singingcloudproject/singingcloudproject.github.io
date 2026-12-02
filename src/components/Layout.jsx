@@ -6,7 +6,7 @@ import Companion from './Companion.jsx'
 import ShareButton from './Share.jsx'
 import BlackFriday from './BlackFriday.jsx'
 import { ContactLinks } from './Contact.jsx'
-import { SITE, CONTACTS, tgLink, callLink } from '../config/site.js'
+import { SITE, CONTACTS, tgLink, channelLink, callLink } from '../config/site.js'
 import { altPath } from '../data/routes.js'
 import { setSound, onSoundChange, soundOn } from '../lib/sound.js'
 import { useI18n } from '../i18n.jsx'
@@ -96,7 +96,7 @@ function StartMenu({ onClose }) {
           </ul>
           <ul className="start-menu-right">
             {CONTACTS.map((x) => (
-              <li key={x.id}><a href={x.href} target="_blank" rel="noopener" onClick={onClose}><BrandIcon name={x.id} size={20} /> {x.label}</a></li>
+              <li key={x.id}><a href={x.href} target="_blank" rel="noopener" onClick={onClose}><BrandIcon name={x.icon || x.id} size={20} /> {x.label}</a></li>
             ))}
             <li><a href={`mailto:${SITE.email}`} onClick={onClose}><span aria-hidden="true" className="inline-block w-5 text-center">✉</span> {t.menu.email}</a></li>
           </ul>
@@ -129,7 +129,7 @@ function Header() {
           <div className="flex items-center gap-1.5">
             {/* phones: the language switch lives in the menu and the footer, so the logo keeps its room */}
             <LangSwitch className="xp-tray-btn !hidden !px-2.5 text-[13px] font-bold text-white sm:!inline-flex" />
-            <a href={tgLink} target="_blank" rel="noopener" className="xp-tray-btn !hidden sm:!inline-flex" aria-label={t.bar.channel} title={t.bar.channel}><BrandIcon name="telegram" size={22} /></a>
+            <a href={channelLink} target="_blank" rel="noopener" className="xp-tray-btn !hidden sm:!inline-flex" aria-label={t.bar.channel} title={t.bar.channel}><BrandIcon name="telegram" size={22} /></a>
             {/* phones: Share sits in the bottom taskbar instead, so the logo keeps its room */}
             <ShareButton variant="tray" className="!hidden md:!inline-flex" />
             <SoundToggle />

@@ -5,7 +5,8 @@ export const SITE = {
   name: 'Singing Cloud Project',
   url: 'https://singingcloudproject.com/',
   email: 'singingcloudstudio@outlook.com',
-  telegram: 'singingcloudstudio', // Telegram: direct messages and the portfolio channel
+  telegram: 'singingcloudproject', // Telegram account for direct messages
+  telegramChannel: 'singingcloudstudio', // Telegram portfolio channel (people can't message a channel)
   youtubeChannel: 'UCcuXMC1Ovg2Qm6cCFlelEHQ',
   formspreeId: 'mzeeydoz',
 
@@ -56,6 +57,7 @@ export function priceText(key, lang = 'en', cur) {
 }
 
 export const tgLink = `https://t.me/${SITE.telegram}`
+export const channelLink = `https://t.me/${SITE.telegramChannel}`
 export const ytLink = `https://www.youtube.com/channel/${SITE.youtubeChannel}`
 export const waLink = SITE.whatsapp ? `https://wa.me/${SITE.whatsapp}` : ''
 const CALL_TEXT = { en: 'Hi, I’d like to book a call about a website', ru: 'Здравствуйте! Хочу обсудить создание сайта' }
@@ -65,5 +67,6 @@ export const callLink = (lang = 'en') => `${waLink}?text=${encodeURIComponent(CA
 export const CONTACTS = [
   ...(waLink ? [{ id: 'whatsapp', label: 'WhatsApp', handle: `+${SITE.whatsapp}`, href: waLink }] : []),
   { id: 'telegram', label: 'Telegram', handle: `@${SITE.telegram}`, href: tgLink },
+  { id: 'telegram-channel', icon: 'telegram', label: 'Telegram channel', handle: `@${SITE.telegramChannel}`, href: channelLink },
   { id: 'youtube', label: 'YouTube', handle: 'Singing Cloud Project', href: ytLink },
 ]

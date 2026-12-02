@@ -102,7 +102,7 @@ export function ContactLinks({ className = '' }) {
       {CONTACTS.map((c) => (
         <li key={c.id}>
           <a className="xp-link inline-flex items-center gap-2.5" href={c.href} target="_blank" rel="noopener">
-            <BrandIcon name={c.id} size={22} /> <span><b>{c.label}</b> {c.handle}</span>
+            <BrandIcon name={c.icon || c.id} size={22} /> <span><b>{c.label}</b> {c.handle}</span>
           </a>
         </li>
       ))}

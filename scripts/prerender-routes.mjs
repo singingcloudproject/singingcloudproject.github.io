@@ -106,8 +106,10 @@ function body(p) {
     main = `<section class="ssr-hero hero-h" aria-label="Welcome to ${NAME}">`
       + `<img src="/media/hero360/wallpaper.webp" width="2000" height="1537" alt="" fetchpriority="high" class="ssr-bg" />`
       + `<div class="xp-window ssr-dialog"><div class="xp-titlebar"><span class="xp-title">SingingCloud.exe</span></div><div class="xp-body ssr-dialog-body">`
-      + `<h1>${NAME}: websites that sell, SEO and product ads</h1>`
-      + `<p>More sales and enquiries from a website that keeps selling.</p>`
+      // same message as the app's dialog (and at least as big), so the swap to the app isn't a later "main content" paint
+      + `<h1 class="sr-only">${NAME}: websites that sell, SEO and product ads</h1>`
+      + `<p class="ssr-ask">Are you ready to experience my website?</p>`
+      + `<p>I build websites that sell, and product ads that bring buyers to them.</p>`
       + cta() + `</div></div></section>`
       + `<section id="services" class="wrap ssr-section"><h2>More sales and enquiries from a website that keeps selling</h2>`
       + `<p>Social media is not a search engine. When people are ready to buy, they search on Google and Safari and land on websites. I build websites that rank and convert, and product ads that bring the right people to them.</p>`

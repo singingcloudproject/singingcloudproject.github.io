@@ -9,10 +9,10 @@ import { isTouch, useTouch, verbs } from '../lib/input.js'
 
 /*
   Home hero:
-  1. Your XP wallpaper, exactly as it is, with a "SingingCloud.exe" loading dialog.
-  2. It dissolves into the 360° panorama made from it (drag / swipe / tilt) and asks "Are you ready…?"
-  3. "Yes": a 2–3 s flight to the mountain on the right. Three clouds there open the services as XP windows.
-     "Skip to services": scrolls down to the services.
+  1. Your XP wallpaper, exactly as it is, with the "SingingCloud.exe" dialog asking "Are you ready…?" straight away.
+  2. "Yes": the 360° panorama starts loading ("Generating…" bar), the wallpaper dissolves into it,
+     then a 2–3 s flight to the mountain on the right. Three clouds there open the services as XP windows.
+  3. "Skip to services": scrolls down; the 360° scene is never downloaded, so the page stays fast.
 */
 
 const H = '/media/hero360'
@@ -88,7 +88,9 @@ function ServiceWindow({ s, onClose }) {
 
 export default function Hero() {
   const look = useRef({ yaw: 0, pitch: 0, zoom: 1, userMoved: false, reduced: false })
-  const [stage, setStage] = useState('boot') // boot | ask | desk | flying | mountain
+  const [stage, setStage] = useState('ask') // ask | boot | desk | flying | mountain
+  const [gl, setGl] = useState(false) // the 360° scene loads only after Yes / Fly, so the first view stays fast
+  const [autoFly, setAutoFly] = useState(false)
   const [sceneName, setSceneName] = useState('desk')
   const [progress, setProgress] = useState({ desk: 0, mountain: 0 })
   const [failed, setFailed] = useState(false)
@@ -123,26 +125,11 @@ export default function Hero() {
     const giveUp = setTimeout(() => setFailed(true), 12000) // very slow connection: carry on with the wallpaper
     if (done) {
       const wait = Math.max(0, 1400 - (performance.now() - shown.current))
-      const t = setTimeout(() => { setStage('ask'); ding() }, wait)
+      const t = setTimeout(() => { setStage('desk'); setAutoFly(true); ding() }, wait)
       return () => { clearTimeout(t); clearTimeout(giveUp) }
     }
     return () => clearTimeout(giveUp)
   }, [stage, shownPct])
-
-  // as the photo dissolves, the camera pulls back from it into the open 360° scene
-  useEffect(() => {
-    if (stage !== 'ask' || reduceMotion()) return
-    const L = look.current, start = performance.now()
-    let raf
-    const step = (now) => {
-      const t = Math.min(1, (now - start) / 2600)
-      if (!L.locked) L.zoom = 1.25 - 0.25 * easeOut(t)
-      if (t < 1) raf = requestAnimationFrame(step)
-    }
-    L.zoom = 1.25
-    raf = requestAnimationFrame(step)
-    return () => cancelAnimationFrame(raf)
-  }, [stage])
 
   // preload the mountain once the first scene is in, so the flight never waits
   useEffect(() => {
@@ -157,6 +144,12 @@ export default function Hero() {
     setStage((s) => (s === 'ask' ? 'desk' : s))
     done()
     document.getElementById('services')?.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth' })
+  }
+
+  // Yes / Fly: start loading the 360° scene; the flight starts by itself once it's in
+  const start = () => {
+    shown.current = performance.now(); setShownPct(0)
+    setGl(true); setStage('boot'); done()
   }
 
   const fly = () => {
@@ -204,6 +197,13 @@ export default function Hero() {
     return () => cancelAnimationFrame(raf)
   }
 
+  // after loading: let the wallpaper dissolve into the scene, then fly
+  useEffect(() => {
+    if (!autoFly || stage !== 'desk') return
+    const t = setTimeout(() => { setAutoFly(false); fly() }, reduceMotion() ? 0 : 900)
+    return () => clearTimeout(t)
+  }, [autoFly, stage]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // phone tilt (iPhone asks the visitor first; this must run from a tap)
   const turnOnGyro = async () => {
     try {
@@ -238,7 +238,7 @@ export default function Hero() {
 
   const current = sceneName === 'mountain' ? MOUNTAIN : DESK
   const opened = SERVICES.find((s) => s.id === openId)
-  const panoVisible = !failed && stage !== 'boot'
+  const panoVisible = gl && !failed && stage !== 'boot'
   const spots = stage === 'mountain' && !failed
     ? (tall ? SPOTS_TALL : SPOTS).map((sp) => ({ ...sp, node: <CloudSpot s={SERVICES.find((s) => s.id === sp.id)} img={sp.img} onOpen={setOpenId} /> }))
     : []
@@ -248,9 +248,9 @@ export default function Hero() {
     <section ref={section} className="hero hero-h relative min-h-[560px] w-full overflow-hidden bg-[#5b8fe0]" aria-label="Welcome to Singing Cloud Project">
       <h1 className="sr-only">Singing Cloud Project: websites that sell, SEO and product ads</h1>
 
-      <Pano scene={current} look={look} hotspots={spots} onProgress={onProgress} onFail={onFail}
+      {gl && <Pano scene={current} look={look} hotspots={spots} onProgress={onProgress} onFail={onFail}
         interactive={stage !== 'boot' && stage !== 'flying'}
-        className={`transition-opacity duration-[1400ms] ${panoVisible ? 'opacity-100' : 'opacity-0'}`} />
+        className={`transition-opacity duration-[1400ms] ${panoVisible ? 'opacity-100' : 'opacity-0'}`} />}
 
       {/* Your wallpaper, exactly as it is: the first thing visitors see */}
       <img src={`${H}/wallpaper.webp`} alt="" fetchPriority="high" decoding="async" draggable="false"
@@ -296,7 +296,7 @@ export default function Hero() {
                   </div>
                 </div>
                 <div className="mt-6 flex flex-wrap justify-end gap-2.5">
-                  <button type="button" className="xp-btn xp-btn-lg xp-btn-default min-w-[96px]" onClick={fly} autoFocus>Yes</button>
+                  <button type="button" className="xp-btn xp-btn-lg xp-btn-default min-w-[96px]" onClick={start} autoFocus>Yes</button>
                   <button type="button" className="xp-btn xp-btn-lg" onClick={skip}>Skip to services</button>
                   <Link to="/free-website-check" className="xp-btn xp-btn-lg">Free website check</Link>
                 </div>
@@ -309,12 +309,12 @@ export default function Hero() {
       {/* Controls after the dialog */}
       {(stage === 'desk' || stage === 'mountain') && (
         <div className="pointer-events-none absolute inset-x-0 bottom-[96px] z-20 flex flex-col items-center gap-3 px-4 md:bottom-[max(2rem,env(safe-area-inset-bottom))]">
-          {!moved && !failed && (
+          {gl && !moved && !failed && (
             <p id="hero-howto" className="xp-tooltip">{v.look}{stage === 'mountain' ? ` ${v.act} a cloud to open it.` : ''}</p>
           )}
           <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2">
-            {stage === 'desk' && <button type="button" className="xp-btn xp-btn-lg xp-btn-default" onClick={fly}>Fly to the mountain</button>}
-            {touch && gyro === 'off' && !failed && <button type="button" className="xp-btn xp-btn-lg" onClick={turnOnGyro}>Tilt to look</button>}
+            {stage === 'desk' && <button type="button" className="xp-btn xp-btn-lg xp-btn-default" onClick={gl ? fly : start}>Fly to the mountain</button>}
+            {gl && touch && gyro === 'off' && !failed && <button type="button" className="xp-btn xp-btn-lg" onClick={turnOnGyro}>Tilt to look</button>}
             <button type="button" className="xp-btn xp-btn-lg" onClick={skip}>Services <span aria-hidden="true">↓</span></button>
           </div>
         </div>

@@ -86,7 +86,8 @@ Adapted from the real Aurora snapshot (`aurora-source.zip` via Google Drive,
 inspected 2026-12-24): its patient/appointment/template/photo/assistant
 workflows and optional WhatsApp backend were ported into this Persian-first
 RTL build, while the facial simulator and social share cards were
-deliberately excluded. See [docs/SOURCE_NOTES.md](docs/SOURCE_NOTES.md) for
+deliberately excluded. The interface mirrors Aurora's shell design
+(Persian/RTL-adapted). See [docs/SOURCE_NOTES.md](docs/SOURCE_NOTES.md) for
 the full ported/excluded list. No credentials, `.env` files, WhatsApp
 sessions, or patient data were copied, and the original Aurora/`rhinoplasty`
 repository was not modified.

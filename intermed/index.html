@@ -14,7 +14,7 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#" data-goto="home" aria-label="INTERMED">
+    <a class="brand" href="#" data-goto="patients" aria-label="INTERMED">
       <span class="brand-mark" aria-hidden="true">✧</span>
       <span data-i18n="appName">اینترمد</span>
       <span class="brand-latin bidi" dir="ltr">INTERMED</span>
@@ -25,7 +25,6 @@
     <aside class="sidebar">
       <div class="nav-title" data-i18n="localWorkspace">فضای کاری</div>
       <nav class="main-nav nav-row" aria-label="INTERMED">
-        <button type="button" class="nav-btn is-active" data-view-btn="home" role="tab"><b aria-hidden="true">⌂</b><span data-i18n="navHome">خانه</span></button>
         <button type="button" class="nav-btn" data-view-btn="patients" role="tab"><b aria-hidden="true">♙</b><span data-i18n="navPatients">بیماران</span></button>
         <button type="button" class="nav-btn" data-view-btn="daily" role="tab"><b aria-hidden="true">▦</b><span data-i18n="navDaily">پذیرش امروز</span></button>
         <button type="button" class="nav-btn" data-view-btn="appointments" role="tab"><b aria-hidden="true">◷</b><span data-i18n="navAppointments">نوبت‌ها</span></button>
@@ -33,67 +32,13 @@
         <button type="button" class="nav-btn nav-extra" data-view-btn="templates" role="tab"><b aria-hidden="true">▤</b><span data-i18n="navTemplates">قالب‌های آماده</span></button>
         <button type="button" class="nav-btn" data-view-btn="settings" role="tab"><b aria-hidden="true">◎</b><span data-i18n="navSettings">تنظیمات</span></button>
       </nav>
-      <div class="aside-foot"><i aria-hidden="true"></i><span data-i18n="localWorkspace">فضای کاری محلی</span></div>
+      <div class="aside-foot"><i aria-hidden="true"></i><span data-i18n="localWorkspace">فضای کاری محلی</span><br><small data-i18n="prototypeBadge">نسخه آزمایشی</small></div>
     </aside>
     <main class="content">
-      <p class="proto-strip" role="note">
-        <strong data-i18n="prototypeBadge">نسخه آزمایشی</strong> —
-        <span data-i18n="prototypeWarning">این نسخه آزمایشی است؛ اطلاعات فقط روی همین مرورگر ذخیره می‌شود.</span>
-      </p>
 
   
-    <!-- ===== Landing / home ===== -->
-    <section class="view is-active" id="view-home" aria-labelledby="homeTitle">
-      <div class="landing-hero">
-        <div class="landing-hero-text">
-          <span class="pill pill-light" data-i18n="landingForClinics">برای پزشک مستقل، دندان‌پزشک و کلینیک چندپزشک</span>
-          <h2 id="homeTitle" data-i18n="landingHeroTitle">کلینیک شما، منظم‌تر از همیشه</h2>
-          <p data-i18n="landingHeroBody">اینترمد به پزشکان، دندان‌پزشکان و کلینیک‌های چندپزشک کمک می‌کند بیمارها، نوبت‌ها و برنامه پذیرش امروز را در یک محیط ساده و فارسی مدیریت کنند؛ از ثبت بیمار تا یادداشت و پیگیری درمان.</p>
-          <div class="hero-actions">
-            <button type="button" class="btn btn-light-primary" data-goto="patients"><span aria-hidden="true">👥</span> <span data-i18n="landingCtaPatients">مشاهده بیماران</span></button>
-            <button type="button" class="btn btn-outline-light" data-goto="daily"><span aria-hidden="true">🗓️</span> <span data-i18n="landingCtaDaily">برنامه پذیرش امروز</span></button>
-            <button type="button" class="btn btn-outline-light" data-goto="appointments"><span aria-hidden="true">📅</span> <span data-i18n="landingCtaBook">ثبت نوبت جدید</span></button>
-          </div>
-          <div class="stats stats-glass">
-            <div class="stat"><strong id="statToday">۰</strong><span data-i18n="todayAppointments">نوبت‌های امروز</span></div>
-            <div class="stat"><strong id="statPatients">۰</strong><span data-i18n="totalPatients">بیمار ثبت‌شده</span></div>
-            <div class="stat"><strong id="statUpcoming">۰</strong><span data-i18n="upcomingAppointments">نوبت‌های پیش‌رو</span></div>
-          </div>
-        </div>
-        <aside class="landing-today" aria-labelledby="homeTodayTitle">
-          <h3 id="homeTodayTitle"><span data-i18n="landingTodayTitle">نوبت‌های امروز</span></h3>
-          <p class="home-today-date" id="homeTodayDate"></p>
-          <div id="homeTodayList" class="home-today-list"></div>
-          <p id="homeTodayEmpty" class="empty" data-i18n="landingTodayEmpty" hidden>برای امروز هنوز نوبتی ثبت نشده است.</p>
-          <button type="button" class="btn btn-primary btn-block" data-goto="daily" data-i18n="dailySchedule">برنامه پذیرش امروز</button>
-        </aside>
-      </div>
-
-      <div class="landing-section">
-        <h3 data-i18n="landingFeaturesTitle">همه ابزارهای پذیرش، در یک جا</h3>
-        <p class="hint" data-i18n="landingFeaturesHint">قلب اینترمد روی دو کار متمرکز است: پرونده بیمار و برنامه روزانه پذیرش؛ ابزارهای دیگر هم برای کامل‌تر شدن همین مسیر کنار آن‌ها قرار گرفته‌اند.</p>
-        <div class="feature-grid">
-          <article class="feature-card"><div class="feature-icon" aria-hidden="true">👥</div><h4 data-i18n="featPatientsTitle">پرونده کامل بیمار</h4><p data-i18n="featPatientsBody">ثبت سریع بیمار، جست‌وجو با نام یا شماره تماس، و مشاهده همه نوبت‌ها و یادداشت‌ها در یک صفحه.</p></article>
-          <article class="feature-card"><div class="feature-icon" aria-hidden="true">🗓️</div><h4 data-i18n="featDailyTitle">پذیرش امروز، بدون آشفتگی</h4><p data-i18n="featDailyBody">فهرست نوبت‌های هر روز به ترتیب ساعت؛ وضعیت هر نوبت را همان‌جا ببینید، ویرایش یا لغو کنید.</p></article>
-          <article class="feature-card"><div class="feature-icon" aria-hidden="true">📅</div><h4 data-i18n="featApptTitle">نوبت‌دهی ساده و قابل ویرایش</h4><p data-i18n="featApptBody">برای هر بیمار در چند ثانیه نوبت ثبت کنید؛ روز، ساعت، پزشک و علت مراجعه همیشه قابل تغییر است.</p></article>
-          <article class="feature-card"><div class="feature-icon" aria-hidden="true">✅</div><h4 data-i18n="featConsentTitle">رضایت آگاهانه بیمار</h4><p data-i18n="featConsentBody">رضایت بیمار را همراه با تاریخ و توضیح آن ثبت کنید تا پرونده کامل‌تر و منظم‌تر شود.</p></article>
-          <article class="feature-card"><div class="feature-icon" aria-hidden="true">📸</div><h4 data-i18n="featPhotosTitle">مستندسازی تصویری</h4><p data-i18n="featPhotosBody">تصاویر مربوط به روند درمان را با یک توضیح کوتاه، کنار پرونده بیمار نگه دارید.</p></article>
-          <article class="feature-card"><div class="feature-icon" aria-hidden="true">📝</div><h4 data-i18n="featTemplatesTitle">قالب‌های آماده مراقبت</h4><p data-i18n="featTemplatesBody">متن‌های آماده برای مراقبت پس از درمان، آمادگی پیش از ویزیت و پیگیری را بدون نیاز به نوشتن از صفر استفاده کنید.</p></article>
-        </div>
-      </div>
-
-      <div class="card steps-card">
-        <h3 data-i18n="landingStepsTitle">در سه قدم شروع کنید</h3>
-        <ol class="steps-list">
-          <li><span class="step-num">۱</span><div><h4 data-i18n="step1Title">ثبت بیمار</h4><p data-i18n="step1Body">نام، شماره تماس و مشخصات اولیه بیمار را وارد کنید.</p></div></li>
-          <li><span class="step-num">۲</span><div><h4 data-i18n="step2Title">رزرو نوبت</h4><p data-i18n="step2Body">روز، ساعت و پزشک را انتخاب کنید؛ نوبت مستقیم در پرونده بیمار ثبت می‌شود.</p></div></li>
-          <li><span class="step-num">۳</span><div><h4 data-i18n="step3Title">مدیریت پذیرش</h4><p data-i18n="step3Body">برنامه پذیرش امروز را یک‌جا ببینید و وضعیت هر نوبت را به‌روزرسانی کنید.</p></div></li>
-        </ol>
-      </div>
-    </section>
-
     <!-- ===== Patients ===== -->
-    <section class="view" id="view-patients" aria-labelledby="patientsTitle">
+    <section class="view is-active" id="view-patients" aria-labelledby="patientsTitle">
       <div class="view-intro">
         <div>
           <div class="eyebrow" data-i18n="introPatientsEyebrow">فضای کاری کلینیک</div>
@@ -103,7 +48,7 @@
         <button type="button" class="btn btn-primary" id="btnNewPatient"><span aria-hidden="true">＋</span> <span data-i18n="addPatient">افزودن بیمار</span></button>
       </div>
 
-      <form id="patientForm" class="card form-card" novalidate hidden>
+      <dialog id="patientModal" class="modal"><form id="patientForm" class="stack" novalidate>
         <h3 id="patientFormTitle" data-i18n="addPatient">افزودن بیمار</h3>
         <div class="grid2">
           <label>
@@ -125,7 +70,7 @@
             <span data-i18n="patientCode">شماره پرونده</span>
             <input id="pCode" type="text" dir="ltr" class="bidi-input" />
           </label>
-          <label>
+          <label class="patient-date">
             <span data-i18n="profileDate">تاریخ ثبت پرونده</span>
             <input id="pProfileDate" type="date" dir="ltr" />
             <small data-i18n="gregorianInputHint">تاریخ را به میلادی وارد کنید؛ نمایش آن در اینترمد به‌صورت شمسی خواهد بود.</small>
@@ -191,7 +136,7 @@
           <button type="submit" class="btn btn-primary" data-i18n="savePatient">ذخیره بیمار</button>
           <button type="button" class="btn" id="btnCancelPatient" data-i18n="cancel">انصراف</button>
         </div>
-      </form>
+      </form></dialog>
 
       <label class="search-row card">
         <span class="sr-only" data-i18n="navPatients">بیماران</span>
@@ -378,9 +323,10 @@
           <h2 id="appointmentsTitle" data-i18n="navAppointments">نوبت‌ها</h2>
           <p data-i18n="introApptBody">نوبت جدید ثبت کنید یا نوبت‌های قبلی را ویرایش و لغو کنید.</p>
         </div>
+        <button type="button" class="btn btn-primary" id="btnNewAppointment"><span aria-hidden="true">＋</span> <span data-i18n="newAppointment">ثبت نوبت جدید</span></button>
       </div>
 
-      <form id="appointmentForm" class="card form-card" novalidate>
+      <dialog id="appointmentModal" class="modal"><form id="appointmentForm" class="stack" novalidate>
         <h3 id="appointmentFormTitle" data-i18n="newAppointment">ثبت نوبت جدید</h3>
         <input type="hidden" id="aId" />
         <div class="grid2">
@@ -422,7 +368,7 @@
           <button type="submit" class="btn btn-primary" id="btnSaveAppointment" data-i18n="saveAppointment">ذخیره نوبت</button>
           <button type="button" class="btn" id="btnCancelAppointmentEdit" data-i18n="cancel">انصراف</button>
         </div>
-      </form>
+      </form></dialog>
 
       <div class="card filters-row">
         <label>

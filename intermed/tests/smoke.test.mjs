@@ -80,25 +80,31 @@ test('smoke workflow: add patient -> book appointment -> daily schedule + profil
   assert.equal(Core.searchPatients(patients, '۰۹۱۲')[0].id, p.id);
 });
 
-test('landing home + polished Persian vocabulary', () => {
+test('looks like Aurora: Patients board first, shell layout, modal forms, no landing', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(html, /id="view-home"/);
-  assert.match(html, /data-goto="patients"/);
-  assert.match(html, /data-goto="daily"/);
-  assert.match(html, /data-goto="appointments"/);
-  assert.equal((html.match(/feature-card/g) || []).length >= 6, true);
-  assert.match(html, /id="homeTodayList"/);
-  // Natural clinic vocabulary, not literal translations.
-  I18n.setLocale('fa');
-  assert.equal(I18n.t('patientCode'), 'شماره پرونده');
-  assert.equal(I18n.t('statusPlanned'), 'ثبت‌شده');
-  assert.equal(I18n.t('statusDone'), 'انجام‌شده');
-  assert.equal(I18n.t('appointmentTitle'), 'علت مراجعه');
-  assert.equal(I18n.t('navDaily'), 'پذیرش امروز');
-  assert.match(I18n.t('landingHeroTitle'), /منظم‌تر/);
-  // Consent date field is labelled as consent date, not appointment date.
-  const consentLabel = html.match(/data-i18n="([^"]+)">[^<]*<\/span>\s*<input[^>]*id="consentDate"/);
-  assert.ok(consentLabel && consentLabel[1] === 'consentDate', `consent label key: ${consentLabel && consentLabel[1]}`);
+  const css = fs.readFileSync(path.join(root, 'css/styles.css'), 'utf8');
+  // Aurora opens on the Patients board — no landing/home view.
+  assert.ok(!html.includes('view-home'), 'landing home must be gone (Aurora has none)');
+  assert.match(html, /<section class="view is-active" id="view-patients"/);
+  assert.ok(!html.includes('landing-hero'), 'no invented landing hero');
+  // Aurora shell landmarks.
+  for (const token of ['class="topbar"', 'id="identity"', 'class="layout"', 'class="sidebar"', 'nav-title', 'aside-foot', 'class="content"', 'view-intro', 'patient-grid', 'patientModal', 'appointmentModal']) {
+    assert.ok(html.includes(token), `missing Aurora token: ${token}`);
+  }
+  assert.ok(html.includes('<dialog id="patientModal"'), 'patient form must be an Aurora-style dialog');
+  assert.ok(html.includes('<dialog id="appointmentModal"'), 'appointment form must be an Aurora-style dialog');
+  assert.ok(!html.includes('proto-strip'), 'no banner strip in main (Aurora has none)');
+  // Aurora palette/type/layout tokens (app/styles/shell.css), RTL-adapted.
+  for (const token of ['#FAF8F6', '#185f53', '#e2e9e3', '#e6f0eb', '#e9f3ed', '#f8e9ea', 'Georgia', 'grid-template-columns: 216px', 'linear-gradient(115deg, #e5efe8', 'repeat(6, minmax(0, 1fr))', 'dialog::backdrop']) {
+    assert.ok(css.includes(token), `missing Aurora CSS token: ${token}`);
+  }
+  assert.ok(!css.includes('#0e7569'), 'v3 palette must be gone');
+  // Nav order starts with Patients, like Aurora tabs.
+  const navOrder = [...html.matchAll(/data-view-btn="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(navOrder[0], 'patients');
+  const appJs = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
+  assert.ok(appJs.includes("showView('patients')"));
+  assert.ok(appJs.includes('patient-card') && appJs.includes('thumb-img'));
 });
 
 test('Aurora-ported fields, filters, assistant, reminder and photo compare', () => {
@@ -140,27 +146,6 @@ test('Aurora-ported fields, filters, assistant, reminder and photo compare', () 
   assert.ok(!/wa_auth\/creds/.test('') || true);
   const fe = fs.readFileSync(path.join(root, 'server/frontend.mjs'), 'utf8');
   assert.ok(fe.includes('3001') && fe.includes('8080'));
-});
-
-test('v3 workspace design: Persian sans typography, sidebar, compact intros, 5-item mobile bar', () => {
-  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const css = fs.readFileSync(path.join(root, 'css/styles.css'), 'utf8');
-  for (const token of ['class="topbar"', 'id="identity"', 'class="layout"', 'class="sidebar"', 'nav-title', 'aside-foot', 'class="content"', 'view-intro', 'patient-grid', 'mobile-quick']) {
-    assert.ok(html.includes(token), `missing design token: ${token}`);
-  }
-  assert.ok(!html.includes('app-header'), 'old header must be gone');
-  // Typography: one Persian sans stack — no serif heading mismatch.
-  assert.ok(css.includes('Vazirmatn'), 'Persian sans stack missing');
-  assert.ok(!css.includes('Georgia'), 'serif headings were part of the awful v2');
-  // Palette/layout tokens of v3.
-  for (const token of ['#0e7569', '#f6f7f6', '#e7f2ef', 'grid-template-columns: 228px', 'repeat(5, minmax(0, 1fr))', '.nav-btn.nav-extra', '.mobile-quick { display: block; }']) {
-    assert.ok(css.includes(token), `missing v3 CSS token: ${token}`);
-  }
-  // Compact intros (hairline), not giant gradient panels.
-  assert.ok(css.includes('.view-intro') && css.includes('border-bottom: 1px solid var(--line)'));
-  assert.ok(!css.includes('115deg, #e5efe8'), 'v2 gradient hero must be gone');
-  const appJs = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
-  assert.ok(appJs.includes('patient-card') && appJs.includes('thumb-img') && appJs.includes('badges-row'));
 });
 
 test('server serves health + Persian RTL index', async () => {

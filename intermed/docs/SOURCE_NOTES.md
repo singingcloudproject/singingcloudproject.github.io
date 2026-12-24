@@ -46,14 +46,16 @@ page, Jalali display, tests):
   Persian or English) and reminder drafting, with optional cloud answers via
   the server (`/api/ai/chat`, key from server env only).
 - **PWA shell**: adapted manifest (INTERMED, fa/RTL), service worker, icons.
-- **Visual design**: Aurora's shell structure (`app/styles/shell.css`)
-  adapted — not copied literally — for Persian: white topbar with ✧ brand
-  mark, sidebar workspace on desktop, compact title intros, soft badges,
-  44px controls, fixed bottom nav on mobile. A literal Aurora clone
-  (Georgia serif headings, giant gradient hero panels, 7-item mobile bar)
-  was tried and rejected after user feedback; v3 uses a single Persian sans
-  stack, calm teal-on-neutral palette, hairline intros, and a 5-item mobile
-  bar (assistant/templates live in Settings quick links on small screens).
+- **Visual design**: mirrors Aurora's shell (`app/styles/shell.css`) as
+  faithfully as a Persian RTL UI allows — `#FAF8F6` paper, white topbar,
+  216px sidebar with status foot, Aurora teal `#185f53`, Georgia/Tahoma
+  serif headings, pale-gradient hero bands, pill badges, six-column mobile
+  bottom bar, and Aurora-style `<dialog>` modals for patient/appointment
+  entry. Like Aurora there is no landing/home view: the app opens on the
+  Patients board. Only direction (RTL mirroring), logical CSS properties,
+  Jalali dates and the Persian strings differ from Aurora. (Earlier
+  Persian-adapted themes and a landing page were removed after user
+  feedback that they did not look like Aurora.)
 - **Optional backend** (`server/whatsapp.mjs`, Baileys + Groq, from Aurora,
   plus a cleaned-up `server/frontend.mjs` static+proxy server on :8080):
   not started by the default `npm start`; requires `npm install`, a real

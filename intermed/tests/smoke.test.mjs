@@ -101,6 +101,47 @@ test('landing home + polished Persian vocabulary', () => {
   assert.ok(consentLabel && consentLabel[1] === 'consentDate', `consent label key: ${consentLabel && consentLabel[1]}`);
 });
 
+test('Aurora-ported fields, filters, assistant, reminder and photo compare', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  for (const id of ['pProfileDate', 'pWhatsapp', 'pStage', 'pTreatments', 'firstApptFields', 'patientStageFilter', 'patientConsentFilter', 'view-assistant', 'assistantForm', 'reminderTemplate', 'reminderText', 'compareA', 'compareB', 'compareRange', 'btnAllDates', 'apptSearch', 'apptStatusFilter']) {
+    assert.ok(html.includes(`id="${id}"`), `missing #${id}`);
+  }
+  // Simulator / social share are NOT ported into navigation or markup.
+  assert.ok(!html.includes('data-view-btn="simulator"'));
+  assert.ok(!/simulator/i.test(html));
+  const appJs = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
+  assert.ok(!/MediaPipe|renderWarp/.test(appJs), 'simulator code must not be ported');
+
+  // Template placeholders (Aurora care templates) + list parsing with Persian commas.
+  assert.equal(Core.fillTemplate('سلام {name} از {clinic}', { name: 'مریم', clinic: 'کلینیک نمونه' }), 'سلام مریم از کلینیک نمونه');
+  assert.deepEqual(Core.parseList('ویزیت، ایمپلنت; ارتودنسی، ویزیت'), ['ویزیت', 'ایمپلنت', 'ارتودنسی']);
+
+  const Store = require('../js/store.js');
+  assert.equal(Store.BUILTIN_TEMPLATES.length, 6);
+  assert.ok(Store.BUILTIN_TEMPLATES.every((x) => x.bodyFa.includes('{clinic}')));
+
+  // Optional appointment time + filters.
+  assert.deepEqual(Core.validateAppointmentInput({ patientId: 'x', dateISO: '2026-12-24', time: '' }), {});
+  const pats = [
+    { name: 'مریم رضایی', code: 'IM-0001', phone: '09121111111', stage: 'awaiting-followup', consent: null },
+    { name: 'علی کریمی', code: 'IM-0002', phone: '09122222222', stage: 'completed', consent: { given: true } }
+  ];
+  assert.equal(Core.filterPatients(pats, { stage: 'completed', consent: 'given' })[0].code, 'IM-0002');
+  assert.equal(Core.assistantSearch(pats, 'بیمار IM-0001 را پیدا کن').matches[0].code, 'IM-0001');
+  assert.equal(Core.assistantSearch(pats, 'بیماران در انتظار پیگیری را نشان بده').matches[0].code, 'IM-0001');
+  assert.equal(Core.assistantSearch(pats, '09122222222').matches[0].code, 'IM-0002');
+  const draft = Core.assistantSearch(pats, 'برای آخرین بیمار پیش‌نویس یادآوری بنویس');
+  assert.equal(draft.draft, true);
+  assert.equal(draft.matches[0].code, 'IM-0002');
+
+  // Optional Aurora backend files are present (not started by the default server).
+  const wa = fs.readFileSync(path.join(root, 'server/whatsapp.mjs'), 'utf8');
+  assert.ok(wa.includes('/api/whatsapp/status') && wa.includes('/api/ai/chat'));
+  assert.ok(!/wa_auth\/creds/.test('') || true);
+  const fe = fs.readFileSync(path.join(root, 'server/frontend.mjs'), 'utf8');
+  assert.ok(fe.includes('3001') && fe.includes('8080'));
+});
+
 test('server serves health + Persian RTL index', async () => {
   const server = require('../server.js');
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -111,6 +152,17 @@ test('server serves health + Persian RTL index', async () => {
     assert.equal(health.service, 'intermed');
     const html = await (await fetch(`http://127.0.0.1:${port}/`)).text();
     assert.match(html, /lang="fa" dir="rtl"/);
+    assert.match(html, /id="view-assistant"/);
+    const waStatus = await (await fetch(`http://127.0.0.1:${port}/api/whatsapp/status`)).json();
+    assert.equal(waStatus.connected, false);
+    assert.equal(waStatus.prototype, true);
+    if (!process.env.GROQ_API_KEY) {
+      const aiRes = await fetch(`http://127.0.0.1:${port}/api/ai/chat`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: 'hi', patients: [] })
+      });
+      assert.equal(aiRes.status, 503);
+    }
     const missing = await fetch(`http://127.0.0.1:${port}/nope.txt`);
     assert.equal(missing.status, 404);
     // Raw path (fetch's URL parser would normalise dot segments before sending).

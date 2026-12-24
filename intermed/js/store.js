@@ -8,15 +8,24 @@
   var KEY = 'intermed:v1';
 
   var BUILTIN_TEMPLATES = [
-    { id: 'tpl-aftercare', builtin: true, key: 'aftercare',
-      titleFa: 'مراقبت‌های پس از درمان', bodyFa: 'پس از درمان، استراحت کافی داشته باشید و داروهای تجویزشده را دقیقاً طبق دستور پزشک مصرف کنید. در صورت تب، درد شدید، تورم غیرعادی یا خونریزی، سریعاً با کلینیک تماس بگیرید.',
-      titleEn: 'After-care instructions', bodyEn: 'Rest well after your treatment and take any prescribed medication exactly as your doctor instructed. Contact the clinic promptly if you have fever, severe pain, unusual swelling or bleeding.' },
     { id: 'tpl-previsit', builtin: true, key: 'previsit',
-      titleFa: 'آمادگی پیش از ویزیت', bodyFa: 'لطفاً مدارک پزشکی، نسخه‌ها و فهرست داروهای مصرفی خود را همراه داشته باشید و حدود ۱۰ دقیقه پیش از ساعت نوبت، در پذیرش حاضر شوید.',
-      titleEn: 'Before your visit', bodyEn: 'Please bring your medical documents, prescriptions and a list of your current medication, and arrive at reception about 10 minutes before your appointment time.' },
-    { id: 'tpl-followup', builtin: true, key: 'followup',
-      titleFa: 'پیگیری روند درمان', bodyFa: 'برای پیگیری روند درمان، در روزهای آینده وضعیت شما بررسی می‌شود. اگر علائم جدیدی داشتید یا پرسش مرتبطی برایتان پیش آمد، با کلینیک در تماس باشید.',
-      titleEn: 'Follow-up', bodyEn: 'We will check on your progress over the coming days. Please contact the clinic if you notice new symptoms or have any related questions.' }
+      titleFa: 'دستورالعمل‌های پیش از درمان', bodyFa: 'سلام {name} عزیز، لطفاً برای تأیید دستورالعمل‌های پیش از درمان و جزئیات نوبت خود با {clinic} تماس بگیرید. کد پرونده شما: {code}.',
+      titleEn: 'Before your treatment', bodyEn: 'Hello {name}, please contact {clinic} to confirm your pre-treatment instructions and appointment details. Your patient code is {code}.' },
+    { id: 'tpl-consult-followup', builtin: true, key: 'consult-followup',
+      titleFa: 'پیگیری پس از ویزیت', bodyFa: 'سلام {name} عزیز، از مراجعه شما به {clinic} سپاسگزاریم. اگر درباره نتیجه ویزیت خود پرسش یا نگرانی‌ای دارید، با ما در تماس باشید.',
+      titleEn: 'After your consultation', bodyEn: 'Thank you for visiting {clinic}, {name}. Please contact us if you have any questions or concerns about your consultation.' },
+    { id: 'tpl-aftercare-early', builtin: true, key: 'aftercare-early',
+      titleFa: 'مراقبت روزهای اول پس از درمان', bodyFa: 'سلام {name} عزیز، لطفاً دستورالعمل‌های ارائه‌شده توسط پزشک خود را رعایت کنید. در صورت بروز هرگونه نگرانی، با {clinic} در تماس باشید.',
+      titleEn: 'First days after treatment', bodyEn: 'Hello {name}, please follow the instructions provided by your clinician. Contact {clinic} if you have any concerns.' },
+    { id: 'tpl-aftercare-mid', builtin: true, key: 'aftercare-mid',
+      titleFa: 'مراقبت یک تا دو هفته پس از درمان', bodyFa: 'سلام {name} عزیز، این پیام پیگیری از طرف {clinic} است. لطفاً از وضعیت خود به ما اطلاع دهید و برای نوبت بعدی خود با ما هماهنگ کنید.',
+      titleEn: 'One to two weeks after treatment', bodyEn: 'Hello {name}, this is a follow-up from {clinic}. Please let us know how you are doing and confirm your next appointment.' },
+    { id: 'tpl-followup-later', builtin: true, key: 'followup-later',
+      titleFa: 'پیگیری در ماه‌های بعد از درمان', bodyFa: 'سلام {name} عزیز، لطفاً برای تأیید نوبت پیگیری خود با {clinic} تماس بگیرید تا روند درمان شما بررسی شود.',
+      titleEn: 'Later follow-up', bodyEn: 'Hello {name}, please contact {clinic} to confirm your follow-up appointment so we can review your progress.' },
+    { id: 'tpl-redflags', builtin: true, key: 'redflags',
+      titleFa: 'علائم هشدار — چه زمانی با کلینیک تماس بگیریم؟', bodyFa: 'سلام {name} عزیز، اگر درباره روند بهبودی خود نگران هستید با {clinic} تماس بگیرید. در شرایط اورژانسی، با اورژانس محل خود تماس بگیرید.',
+      titleEn: 'Warning signs — when to call the clinic', bodyEn: 'Hello {name}, contact {clinic} if you are worried about your recovery. For a medical emergency, contact your local emergency services.' }
   ];
 
   function templateText(tpl, locale) {
@@ -49,6 +58,16 @@
       base.appointments = Array.isArray(parsed.appointments) ? parsed.appointments : [];
       base.templates = Array.isArray(parsed.templates) ? parsed.templates : [];
       base.settings = Object.assign(base.settings, parsed.settings || {});
+      base.patients.forEach(function (pt) {
+        if (!pt.whatsapp) pt.whatsapp = pt.phone || '';
+        if (!pt.profileDate) pt.profileDate = '';
+        if (!pt.stage) pt.stage = '';
+        if (!Array.isArray(pt.procedures)) pt.procedures = [];
+        if (!Array.isArray(pt.photos)) pt.photos = [];
+        if (!Array.isArray(pt.notes)) pt.notes = [];
+        pt.photos.forEach(function (ph) { if (!ph.kind) ph.kind = 'during'; });
+      });
+      base.appointments.forEach(function (a) { if (a.time == null) a.time = ''; });
       return base;
     } catch (e) { return emptyData(); }
   }
@@ -71,14 +90,14 @@
     var today = Core.todayISO();
     var tomorrow = Core.addDaysISO(today, 1);
     var p1 = {
-      id: Core.makeId('pat'), code: 'IM-0001', name: 'بیمار نمونه یک', phone: '09120000001',
-      birthDate: '1990-05-17', gender: 'female', doctorOrClinic: 'کلینیک نمونه',
+      id: Core.makeId('pat'), code: 'IM-0001', name: 'بیمار نمونه یک', phone: '09120000001', whatsapp: '09120000001',
+      birthDate: '1990-05-17', gender: 'female', doctorOrClinic: 'کلینیک نمونه', profileDate: today, stage: 'awaiting-followup', procedures: ['ویزیت نمونه'],
       notes: [{ id: Core.makeId('note'), createdAt: today, text: 'این پرونده نمونه است و بیمار واقعی نیست.' }],
       consent: null, photos: []
     };
     var p2 = {
-      id: Core.makeId('pat'), code: 'IM-0002', name: 'بیمار نمونه دو', phone: '09120000002',
-      birthDate: '1985-11-02', gender: 'male', doctorOrClinic: 'کلینیک نمونه',
+      id: Core.makeId('pat'), code: 'IM-0002', name: 'بیمار نمونه دو', phone: '09120000002', whatsapp: '09120000002',
+      birthDate: '1985-11-02', gender: 'male', doctorOrClinic: 'کلینیک نمونه', profileDate: today, stage: 'first-visit', procedures: ['پیگیری نمونه'],
       notes: [], consent: { given: true, dateISO: today, note: 'رضایت نمونه (نسخه آزمایشی)' }, photos: []
     };
     data.patients = [p1, p2];

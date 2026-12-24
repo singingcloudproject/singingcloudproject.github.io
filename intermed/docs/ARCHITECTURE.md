@@ -10,7 +10,7 @@
 | Layer | Implementation |
 |---|---|
 | Frontend | Vanilla HTML/CSS/JS, no framework, no build step (`index.html`, `css/styles.css`, `js/*.js`) |
-| Backend | `server.js` — Node built-ins only (`http`/`fs`/`path`): static hosting + `GET /api/health`, `GET /api/info` |
+| Backend | `server.js` — Node built-ins only (`http`/`fs`/`path`): static hosting + `GET /api/health`, `GET /api/info`, `GET /api/whatsapp/status` (honest not-connected), `POST /api/ai/chat` (Groq via server env key only). Optional ported Aurora backend: `server/frontend.mjs` (:8080 static + `/api` proxy) and `server/whatsapp.mjs` (:3001 Baileys WhatsApp + Groq) — not started by default |
 | Default locale | Persian (`fa`, `dir="rtl"`) via `js/i18n.js`; English dictionary ships alongside and flips to LTR. All visible strings go through `t(key)` / `data-i18n`; stored patient text is never translated |
 | Dates | Stored/sorted as ISO `YYYY-MM-DD`. Display uses `Intl.DateTimeFormat('fa-IR')` (Solar Hijri). `<input type="date">` is a Gregorian picker and is labelled as such in the UI (`gregorianInputHint`) |
 | Core product | Patients (manual registration, search, profiles), daily reception schedule, editable appointments, consent record, notes, photo records (clinical documentation), care templates |
@@ -78,12 +78,21 @@ Production: versioned consent templates (per treatment type), signed capture
 (signature image + timestamp + IP/device log), PDF rendering, revocable with
 a revocation record. Link consent to specific treatments/photos.
 
-### 8. Reminders: SMS / WhatsApp
-Documented only. Design: reminder jobs (appointment −24h, −2h) calling an SMS
-provider and/or WhatsApp Business API through a server-side queue with
-per-patient contact preference and opt-out. Never send from the browser;
-never copy any WhatsApp session/credentials into this repo. A separate,
-purpose-built relay service (if needed) must follow the same rule.
+### 8. Reminders: SMS / WhatsApp — draft now, direct sending optional
+Already in the prototype UI: per-patient reminder drafting from care
+templates (placeholders filled), with copy, `wa.me` and `sms:` links so the
+clinic sends from its own app. Direct sending from the clinic number needs
+the **optional Aurora-ported backend** (`server/whatsapp.mjs`, Baileys QR
+pairing on :3001, proxied by `server/frontend.mjs` on :8080; run
+`npm install && npm run backend` + `npm run frontend`, configure
+`.env` server-side). It is **off by default**, untested against a real
+pairing in this repo, and `server/wa_auth/` (session) is git-ignored —
+never commit it or any credentials. Production still to do: reminder jobs
+(appointment −24h, −2h), per-patient contact preference/opt-out, delivery
+logs. The local **assistant** (`view-assistant`) searches records in-browser
+only; its optional cloud mode calls `POST /api/ai/chat` on the server, which
+uses `GROQ_API_KEY` from the server environment — the key is never stored in
+the browser (photos are never sent).
 
 ### 9. Future social integrations
 Outbound share/deep-links first (e.g. "send care instructions via WhatsApp"

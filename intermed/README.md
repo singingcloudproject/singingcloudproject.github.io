@@ -27,6 +27,16 @@ npm start          # zero dependencies: Node built-ins only
 # → http://localhost:4173  (PORT/HOST env vars supported)
 ```
 
+Optional Aurora-ported backend (WhatsApp pairing + Groq cloud chat) — **off
+by default**, needs Node ≥20, a real WhatsApp pairing and a server-side
+`.env` (see `.env.example`); never commit `server/wa_auth/`:
+
+```bash
+npm install        # installs optionalDependencies (Baileys, qrcode)
+npm run backend    # → :3001 WhatsApp/AI backend
+npm run frontend   # → :8080 static app proxying /api/* to :3001
+```
+
 Or open `index.html` directly in a browser (the in-browser prototype works
 from `file://`; the Node server is provided for serving/health checks).
 
@@ -49,7 +59,10 @@ js/i18n.js          # locale layer — fa (default) + en dictionaries, t() keys
 js/core.js          # pure helpers: ISO↔Jalali display, phone/digit normalising, scheduling queries
 js/store.js         # PROTOTYPE browser-local storage + test-data seeder
 js/app.js           # UI: patients, profile, daily schedule, appointments, templates, settings
-server.js           # Node built-ins static server + /api/health, /api/info
+server.js           # Node built-ins static server + /api/health, /api/info, /api/whatsapp/status, /api/ai/chat
+server/frontend.mjs # optional: static app on :8080 + /api proxy to :3001 (Aurora port)
+server/whatsapp.mjs # optional: Baileys WhatsApp + Groq backend on :3001 (Aurora port, off by default)
+manifest.webmanifest / sw.js / assets/  # PWA shell (adapted from Aurora)
 tests/smoke.test.mjs
 docs/ARCHITECTURE.md   # extension points: DB, accounts/RBAC, billing, calendars, reminders…
 docs/SOURCE_NOTES.md   # what was inspected (Aurora ZIP / rhinoplasty repo) and what was not
@@ -69,8 +82,11 @@ docs/SOURCE_NOTES.md   # what was inspected (Aurora ZIP / rhinoplasty repo) and 
 
 ## Origin
 
-Built independently from the Aurora handoff brief's specification (vanilla
-stack, mobile layout, patient/appointment workflows) — see
-[docs/SOURCE_NOTES.md](docs/SOURCE_NOTES.md) for the exact inspection result.
-No Aurora code, credentials, `.env` files, WhatsApp sessions, or patient
-data were copied, and the original Aurora repository was not modified.
+Adapted from the real Aurora snapshot (`aurora-source.zip` via Google Drive,
+inspected 2026-12-24): its patient/appointment/template/photo/assistant
+workflows and optional WhatsApp backend were ported into this Persian-first
+RTL build, while the facial simulator and social share cards were
+deliberately excluded. See [docs/SOURCE_NOTES.md](docs/SOURCE_NOTES.md) for
+the full ported/excluded list. No credentials, `.env` files, WhatsApp
+sessions, or patient data were copied, and the original Aurora/`rhinoplasty`
+repository was not modified.

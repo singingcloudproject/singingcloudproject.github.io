@@ -13,6 +13,7 @@
   var currentPatientId = null;
   var editingPatientId = null;
   var dailyDateISO = Core.todayISO();
+  var dailyShowAll = false;
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -53,13 +54,18 @@
   }
 
   function showView(name) {
-    var map = { home: 'view-home', patients: 'view-patients', profile: 'view-profile', daily: 'view-daily', appointments: 'view-appointments', templates: 'view-templates', settings: 'view-settings' };
+    var map = { home: 'view-home', assistant: 'view-assistant', patients: 'view-patients', profile: 'view-profile', daily: 'view-daily', appointments: 'view-appointments', templates: 'view-templates', settings: 'view-settings' };
     Object.keys(map).forEach(function (k) { $(map[k]).classList.toggle('is-active', k === name); });
     var navName = name === 'profile' ? 'patients' : name;
     document.querySelectorAll('[data-view-btn]').forEach(function (b) {
       b.classList.toggle('is-active', b.getAttribute('data-view-btn') === navName);
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function stageText(key) {
+    var map = { 'first-visit': 'stageFirstVisit', 'in-treatment': 'stageInTreatment', 'awaiting-followup': 'stageAwaitingFollowup', 'needs-followup': 'stageNeedsFollowup', 'completed': 'stageCompleted' };
+    return key && map[key] ? t(map[key]) : (key || '');
   }
 
   function setFieldError(scope, field, key, isApt) {
@@ -84,9 +90,17 @@
     $('pGender').value = patient ? patient.gender || '' : '';
     $('pBirthDate').value = patient ? patient.birthDate || '' : '';
     $('pDoctor').value = patient ? patient.doctorOrClinic || '' : (data.settings.clinicName || '');
+    $('pWhatsapp').value = patient ? patient.whatsapp || '' : '';
+    $('pStage').value = patient ? patient.stage || '' : '';
+    $('pTreatments').value = patient ? (patient.procedures || []).join('، ') : '';
+    $('pProfileDate').value = patient ? patient.profileDate || '' : Core.todayISO();
+    $('firstApptFields').hidden = !!patient;
+    $('pFirstApptDate').value = '';
+    $('pFirstApptTime').value = '';
     $('pInitialNote').value = '';
     clearErrors(false);
     updateBirthDisplay();
+    updateProfileDateDisplay();
     $('pName').focus();
   }
   function closePatientForm() { $('patientForm').hidden = true; editingPatientId = null; }
@@ -98,9 +112,21 @@
       : '';
   }
 
+  function updateProfileDateDisplay() {
+    var v = $('pProfileDate').value;
+    $('pProfileDateDisplay').textContent = v && Core.isISODate(v)
+      ? t('jalaliDisplay') + ': ' + fmtDate(v) + ' · ' + t('storedIso') + ': ' + v
+      : '';
+  }
+
   function renderPatients() {
     var q = $('patientSearch').value || '';
-    var list = Core.searchPatients(data.patients, q);
+    var list = Core.filterPatients(data.patients, {
+      query: q,
+      stage: $('patientStageFilter') ? $('patientStageFilter').value : '',
+      consent: $('patientConsentFilter') ? $('patientConsentFilter').value : 'all'
+    });
+    if ($('patientCount')) $('patientCount').textContent = t('patientCount', { count: fmtNum(list.length) });
     var box = $('patientList');
     box.innerHTML = list.map(function (p) {
       var next = Core.appointmentsForPatient(data.appointments, p.id).filter(function (a) { return a.dateISO >= Core.todayISO() && a.status !== 'cancelled'; })[0];
@@ -108,6 +134,7 @@
         '<h3>' + esc(p.name) + ' <span class="pill bidi" dir="ltr">' + esc(p.code || '') + '</span></h3>' +
         '<p><span class="bidi" dir="ltr">' + esc(p.phone || '') + '</span>' +
         (p.birthDate ? ' · ' + esc(fmtDate(p.birthDate)) : '') + '</p>' +
+        ((p.procedures && p.procedures.length) || p.stage ? '<p class="meta">' + esc([].concat(p.procedures || [], p.stage ? [stageText(p.stage)] : []).join(' · ')) + '</p>' : '') +
         (next ? '<p class="meta">📅 ' + esc(fmtDate(next.dateISO)) + ' · <span class="bidi" dir="ltr">' + esc(next.time) + '</span> · ' + esc(next.title || statusText(next.status)) + '</p>' : '') +
         '</div><div class="row-actions">' +
         '<button type="button" class="btn btn-primary" data-action="view-patient" data-id="' + esc(p.id) + '">' + esc(t('viewProfile')) + '</button>' +
@@ -122,7 +149,7 @@
     var p = patientById(a.patientId);
     var pname = p ? p.name : '—';
     return '<article class="item"><div>' +
-      '<h3><span class="bidi" dir="ltr">' + esc(a.time || '') + '</span> · ' + esc(a.title || statusText(a.status)) + '</h3>' +
+      '<h3><span class="bidi" dir="ltr">' + esc(a.time || '—') + '</span> · ' + esc(a.title || statusText(a.status)) + '</h3>' +
       '<p>' + (showPatient ? '<strong>' + esc(pname) + '</strong> · ' : '') + esc(fmtDate(a.dateISO)) +
       ' <span class="bidi" dir="ltr">(' + esc(a.dateISO) + ')</span>' +
       (a.doctor ? ' · ' + esc(a.doctor) : '') + '</p></div>' +
@@ -148,15 +175,28 @@
   function renderAppointments() {
     renderPatientSelect();
     var today = Core.todayISO();
-    var upcoming = Core.sortedAppointments(data.appointments.filter(function (a) { return a.dateISO >= today; }));
+    var aq = $('apptSearch') ? $('apptSearch').value.trim() : '';
+    var ast = $('apptStatusFilter') ? $('apptStatusFilter').value : 'all';
+    var upcoming = Core.sortedAppointments(data.appointments.filter(function (a) {
+      if (a.dateISO < today) return false;
+      if (ast !== 'all' && a.status !== ast) return false;
+      if (aq) {
+        var pp = patientById(a.patientId);
+        var hay = Core.normalizeDigits(pp ? (pp.name + ' ' + pp.code) : '').toLowerCase();
+        if (hay.indexOf(Core.normalizeDigits(aq).toLowerCase()) === -1) return false;
+      }
+      return true;
+    }));
     $('appointmentList').innerHTML = upcoming.map(function (a) { return appointmentHTML(a, true); }).join('');
     $('noAppointments').hidden = upcoming.length !== 0;
   }
 
   function renderDaily() {
     $('dailyDate').value = dailyDateISO;
-    $('dailyHeading').textContent = fmtDate(dailyDateISO) + '  ·  ' + dailyDateISO;
-    var list = Core.appointmentsOnDate(data.appointments, dailyDateISO);
+    var list = dailyShowAll ? Core.sortedAppointments(data.appointments) : Core.appointmentsOnDate(data.appointments, dailyDateISO);
+    $('dailyHeading').textContent = dailyShowAll
+      ? t('allAppointments') + ' (' + fmtNum(list.length) + ')'
+      : fmtDate(dailyDateISO) + '  ·  ' + dailyDateISO;
     $('dailyList').innerHTML = list.map(function (a) { return appointmentHTML(a, true); }).join('');
     $('noDaily').hidden = list.length !== 0;
   }
@@ -192,9 +232,47 @@
         '<p>' + esc(tpl.body) + '</p></div></article>';
     }).join('');
     $('noTemplates').hidden = list.length !== 0;
+    var rsel = $('reminderTemplate');
+    if (rsel) {
+      var prevR = rsel.value;
+      rsel.innerHTML = list.map(function (tpl, i) { return '<option value="' + i + '">' + esc(tpl.title) + '</option>'; }).join('');
+      if (prevR !== '' && list[Number(prevR)]) rsel.value = prevR;
+    }
     var pick = $('templateQuickPick');
     pick.innerHTML = '<option value="">' + esc(t('selectTemplate')) + '</option>' +
       list.map(function (tpl, i) { return '<option value="' + i + '">' + esc(tpl.title) + '</option>'; }).join('');
+  }
+
+  function kindText(k) {
+    if (k === 'before') return t('kindBefore');
+    if (k === 'after') return t('kindAfter');
+    return t('kindDuring');
+  }
+
+  function renderCompare() {
+    var p = patientById(currentPatientId);
+    if (!p) return;
+    var photos = p.photos || [];
+    var aSel = $('compareA'), bSel = $('compareB');
+    if (!aSel || !bSel) return;
+    var prevA = aSel.value, prevB = bSel.value;
+    function label(ph, i) { return (ph.caption || ph.name || ('#' + (i + 1))) + ' · ' + fmtDate(ph.createdAt); }
+    aSel.innerHTML = photos.map(function (ph, i) { return '<option value="' + i + '">' + esc(label(ph, i)) + '</option>'; }).join('');
+    bSel.innerHTML = photos.map(function (ph, i) { return '<option value="' + i + '">' + esc(label(ph, i)) + '</option>'; }).join('');
+    if (photos.length >= 2) {
+      aSel.value = prevA !== '' && photos[Number(prevA)] ? prevA : '0';
+      bSel.value = (prevB !== '' && photos[Number(prevB)] && prevB !== aSel.value) ? prevB : String(photos.length - 1);
+    }
+    var show = photos.length >= 2;
+    $('compareEmpty').hidden = show;
+    $('photoCompare').style.display = show ? '' : 'none';
+    $('compareRange').style.display = show ? '' : 'none';
+    if (!show) { $('photoCompare').innerHTML = ''; return; }
+    var a = photos[Number(aSel.value) || 0], b = photos[Number(bSel.value) || 0];
+    var v = Number($('compareRange').value || 50);
+    $('photoCompare').innerHTML =
+      '<img alt="" src="' + esc(a.dataUrl || '') + '">' +
+      '<img class="top" alt="" src="' + esc(b.dataUrl || '') + '" style="clip-path:inset(0 ' + (100 - v) + '% 0 0)">';
   }
 
   function renderProfile() {
@@ -204,9 +282,13 @@
     $('profileMeta').innerHTML =
       '<div><dt>' + esc(t('patientCode')) + '</dt><dd class="bidi" dir="ltr">' + esc(p.code || '—') + '</dd></div>' +
       '<div><dt>' + esc(t('patientPhone')) + '</dt><dd class="bidi" dir="ltr">' + esc(p.phone || '—') + '</dd></div>' +
+      '<div><dt>' + esc(t('whatsappNumber')) + '</dt><dd class="bidi" dir="ltr">' + esc(p.whatsapp || '—') + '</dd></div>' +
+      '<div><dt>' + esc(t('profileDate')) + '</dt><dd>' + (p.profileDate ? esc(fmtDate(p.profileDate)) + ' <span class="bidi" dir="ltr">(' + esc(p.profileDate) + ')</span>' : esc(t('patientDateMissing'))) + '</dd></div>' +
       '<div><dt>' + esc(t('birthDate')) + '</dt><dd>' + (p.birthDate ? esc(fmtDate(p.birthDate)) + ' <span class="bidi" dir="ltr">(' + esc(p.birthDate) + ')</span>' : '—') + '</dd></div>' +
       '<div><dt>' + esc(t('gender')) + '</dt><dd>' + esc(genderText(p.gender)) + '</dd></div>' +
-      '<div><dt>' + esc(t('doctorOrClinic')) + '</dt><dd>' + esc(p.doctorOrClinic || '—') + '</dd></div>';
+      '<div><dt>' + esc(t('doctorOrClinic')) + '</dt><dd>' + esc(p.doctorOrClinic || '—') + '</dd></div>' +
+      '<div><dt>' + esc(t('followupStage')) + '</dt><dd>' + esc(p.stage ? stageText(p.stage) : '—') + '</dd></div>' +
+      '<div><dt>' + esc(t('treatments')) + '</dt><dd>' + esc((p.procedures && p.procedures.length) ? p.procedures.join(' · ') : '—') + '</dd></div>';
     var appts = Core.appointmentsForPatient(data.appointments, p.id);
     $('profileAppointments').innerHTML = appts.map(function (a) { return appointmentHTML(a, false); }).join('');
     $('noProfileAppointments').hidden = appts.length !== 0;
@@ -228,10 +310,12 @@
     var photos = p.photos || [];
     $('photoList').innerHTML = photos.map(function (ph) {
       return '<figure class="photo-card"><img alt="' + esc(ph.caption || '') + '" src="' + esc(ph.dataUrl || '') + '">' +
-        '<figcaption class="photo-cap">' + esc(ph.caption || ph.name || '') + '<br>' +
+        '<figcaption class="photo-cap">' + esc(ph.caption || ph.name || '') + '<br><span class="kind">' + esc(kindText(ph.kind)) + '</span> · ' + esc(fmtDate(ph.createdAt)) + '<br>' +
         '<button type="button" class="btn btn-danger" data-action="remove-photo" data-id="' + esc(ph.id) + '">' + esc(t('removePhoto')) + '</button></figcaption></figure>';
     }).join('');
     $('noPhotos').hidden = photos.length !== 0;
+    if (!$('photoDate').value) $('photoDate').value = Core.todayISO();
+    renderCompare();
   }
 
   function renderStats() {
@@ -251,7 +335,7 @@
     if (box) {
       box.innerHTML = list.map(function (a) {
         var p = patientById(a.patientId);
-        return '<div class="home-appt"><div><span class="t bidi" dir="ltr">' + esc(a.time || '') + '</span></div>' +
+        return '<div class="home-appt"><div><span class="t bidi" dir="ltr">' + esc(a.time || '—') + '</span></div>' +
           '<div><span class="n">' + esc(p ? p.name : '—') + '</span>' +
           '<span class="r">' + esc(a.title || statusText(a.status)) + (a.doctor ? ' · ' + esc(a.doctor) : '') + '</span></div>' +
           statusPill(a.status) + '</div>';
@@ -293,7 +377,11 @@
   $('btnCancelPatient').addEventListener('click', closePatientForm);
   $('pBirthDate').addEventListener('change', updateBirthDisplay);
   $('pBirthDate').addEventListener('input', updateBirthDisplay);
+  $('pProfileDate').addEventListener('change', updateProfileDateDisplay);
+  $('pProfileDate').addEventListener('input', updateProfileDateDisplay);
   $('patientSearch').addEventListener('input', renderPatients);
+  $('patientStageFilter').addEventListener('change', renderPatients);
+  $('patientConsentFilter').addEventListener('change', renderPatients);
 
   $('patientForm').addEventListener('submit', function (ev) {
     ev.preventDefault();
@@ -306,23 +394,37 @@
     var errors = Core.validatePatientInput(input);
     Object.keys(errors).forEach(function (k) { setFieldError(document, k, errors[k], false); });
     if (Object.keys(errors).length) return;
+    if ($('pProfileDate').value && !Core.isISODate($('pProfileDate').value)) { toast(t('dateInvalid')); $('pProfileDate').focus(); return; }
     var phone = Core.normalizePhone(input.phone);
     var code = $('pCode').value.trim() || Core.nextPatientCode(data.patients);
     if (editingPatientId) {
       var p = patientById(editingPatientId);
       p.name = input.name; p.phone = phone; p.code = code;
       p.gender = $('pGender').value; p.birthDate = input.birthDate; p.doctorOrClinic = $('pDoctor').value.trim();
+      p.whatsapp = Core.normalizePhone($('pWhatsapp').value);
+      p.stage = $('pStage').value;
+      p.procedures = Core.parseList($('pTreatments').value);
+      p.profileDate = $('pProfileDate').value || Core.todayISO();
       currentPatientId = p.id;
     } else {
       var np = {
         id: Core.makeId('pat'), name: input.name, phone: phone, code: code,
         gender: $('pGender').value, birthDate: input.birthDate, doctorOrClinic: $('pDoctor').value.trim(),
+        whatsapp: Core.normalizePhone($('pWhatsapp').value), stage: $('pStage').value,
+        procedures: Core.parseList($('pTreatments').value), profileDate: $('pProfileDate').value || Core.todayISO(),
         notes: [], consent: null, photos: []
       };
       var noteText = $('pInitialNote').value.trim();
       if (noteText) np.notes.push({ id: Core.makeId('note'), createdAt: Core.todayISO(), text: noteText });
       data.patients.push(np);
       currentPatientId = np.id;
+    }
+    if (!editingPatientId) {
+      clearErrors(false);
+      var faDate = $('pFirstApptDate').value, faTime = $('pFirstApptTime').value;
+      if (faTime && !faDate) { setFieldError(document, 'firstAppt', 'apptDateBeforeTime', false); $('pFirstApptDate').focus(); return; }
+      if (faDate && !Core.isISODate(faDate)) { setFieldError(document, 'firstAppt', 'dateInvalid', false); return; }
+      if (faDate) data.appointments.push({ id: Core.makeId('appt'), patientId: currentPatientId, dateISO: faDate, time: faTime || '', title: '', doctor: $('pDoctor').value.trim(), status: 'planned' });
     }
     persist();
     closePatientForm();
@@ -363,6 +465,40 @@
     ta.focus();
   });
 
+  function reminderFields(p) {
+    return {
+      name: p.name, code: p.code || '',
+      procedure: (p.procedures && p.procedures.length) ? p.procedures.join('، ') : '',
+      stage: stageText(p.stage), clinic: data.settings.clinicName || t('appName')
+    };
+  }
+  function updateReminderLinks() {
+    var p = patientById(currentPatientId);
+    var digits = p ? Core.normalizeDigits(p.whatsapp || p.phone || '').replace(/[^0-9]/g, '') : '';
+    if (digits.indexOf('0') === 0) digits = '98' + digits.slice(1);
+    var text = encodeURIComponent($('reminderText').value || '');
+    $('reminderWaLink').href = (digits && text) ? 'https://wa.me/' + digits + '?text=' + text : '#';
+    $('reminderSmsLink').href = digits ? 'sms:+' + digits + (text ? '?body=' + text : '') : '#';
+  }
+  function generateReminder() {
+    var p = patientById(currentPatientId);
+    if (!p) return;
+    var all = allTemplates();
+    var tpl = all[Number($('reminderTemplate').value || 0)] || all[0];
+    if (!tpl) return;
+    $('reminderText').value = Core.fillTemplate(tpl.body, reminderFields(p));
+    updateReminderLinks();
+  }
+  $('btnGenReminder').addEventListener('click', generateReminder);
+  $('reminderText').addEventListener('input', updateReminderLinks);
+  $('btnCopyReminder').addEventListener('click', function () {
+    var txt = $('reminderText').value;
+    if (!txt.trim()) { toast(t('reminderText')); $('reminderText').focus(); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { toast(t('reminderCopy')); }).catch(function () { toast(t('notePlaceholder')); });
+    } else { $('reminderText').select(); document.execCommand('copy'); toast(t('reminderCopy')); }
+  });
+
   $('btnAddNote').addEventListener('click', function () {
     var p = patientById(currentPatientId); if (!p) return;
     var text = $('noteText').value.trim();
@@ -400,15 +536,21 @@
         p.photos = p.photos || [];
         p.photos.push({
           id: Core.makeId('photo'), name: file.name, caption: $('photoCaption').value.trim(),
-          dataUrl: canvas.toDataURL('image/jpeg', 0.82), createdAt: Core.todayISO()
+          dataUrl: canvas.toDataURL('image/jpeg', 0.82),
+          createdAt: ($('photoDate').value && Core.isISODate($('photoDate').value)) ? $('photoDate').value : Core.todayISO(),
+          kind: $('photoKind').value || 'during'
         });
-        $('photoCaption').value = ''; $('photoFile').value = '';
+        $('photoCaption').value = ''; $('photoFile').value = ''; $('photoDate').value = Core.todayISO();
         persist(); renderProfile(); toast(t('photoSaved'));
       };
       img.src = reader.result;
     };
     reader.readAsDataURL(file);
   });
+
+  $('compareA').addEventListener('change', renderCompare);
+  $('compareB').addEventListener('change', renderCompare);
+  $('compareRange').addEventListener('input', renderCompare);
 
   /* Appointment form */
   $('aDate').addEventListener('change', updateAptDateDisplay);
@@ -458,13 +600,20 @@
     $('aTitle').focus();
   }
 
+  if ($('apptSearch')) $('apptSearch').addEventListener('input', renderAppointments);
+  if ($('apptStatusFilter')) $('apptStatusFilter').addEventListener('change', renderAppointments);
+  if ($('btnClearApptFilters')) $('btnClearApptFilters').addEventListener('click', function () {
+    $('apptSearch').value = ''; $('apptStatusFilter').value = 'all'; renderAppointments();
+  });
+
   /* Daily controls */
   $('dailyDate').addEventListener('change', function () {
-    if (Core.isISODate(this.value)) { dailyDateISO = this.value; renderDaily(); }
+    if (Core.isISODate(this.value)) { dailyDateISO = this.value; dailyShowAll = false; renderDaily(); }
   });
-  $('btnToday').addEventListener('click', function () { dailyDateISO = Core.todayISO(); renderDaily(); });
-  $('btnPrevDay').addEventListener('click', function () { dailyDateISO = Core.addDaysISO(dailyDateISO, -1); renderDaily(); });
-  $('btnNextDay').addEventListener('click', function () { dailyDateISO = Core.addDaysISO(dailyDateISO, 1); renderDaily(); });
+  $('btnToday').addEventListener('click', function () { dailyDateISO = Core.todayISO(); dailyShowAll = false; renderDaily(); });
+  if ($('btnAllDates')) $('btnAllDates').addEventListener('click', function () { dailyShowAll = true; renderDaily(); });
+  $('btnPrevDay').addEventListener('click', function () { dailyDateISO = Core.addDaysISO(dailyDateISO, -1); dailyShowAll = false; renderDaily(); });
+  $('btnNextDay').addEventListener('click', function () { dailyDateISO = Core.addDaysISO(dailyDateISO, 1); dailyShowAll = false; renderDaily(); });
 
   /* Delegated actions for patient/appointment/photo buttons in rendered lists */
   document.addEventListener('click', function (ev) {
@@ -473,6 +622,7 @@
     var action = btn.getAttribute('data-action');
     var id = btn.getAttribute('data-id');
     if (action === 'view-patient') { openProfile(id); return; }
+    if (action === 'draft-patient') { openProfile(id); generateReminder(); var rt = $('reminderText'); if (rt) rt.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     if (action === 'edit-patient') { var p = patientById(id); if (p) { openPatientForm(p); $('patientForm').scrollIntoView({ behavior: 'smooth' }); } return; }
     if (action === 'edit-appt') { startEditAppointment(id); return; }
     if (action === 'remove-photo') {
@@ -503,15 +653,86 @@
     persist(); renderTemplates(); toast(t('templateSaved'));
   });
 
+  /* Assistant — local engine in-browser; cloud only via optional backend */
+  var assistantHistory = [];
+  function renderAssistantLog() {
+    var log = $('assistantLog');
+    if (!log) return;
+    if (!assistantHistory.length) {
+      log.innerHTML = '<div class="bubble">' + esc(t('assistantEmptyTry')) + '</div>';
+      return;
+    }
+    log.innerHTML = assistantHistory.map(function (m) {
+      var html = '<div class="bubble' + (m.mine ? ' mine' : '') + '">' + esc(m.text) + '</div>';
+      if (m.codes && m.codes.length) {
+        html += '<div class="assistant-results">' + m.codes.map(function (id) {
+          var p = patientById(id);
+          if (!p) return '';
+          return '<article class="item"><div><h3>' + esc(p.name) + ' <span class="pill bidi" dir="ltr">' + esc(p.code || '') + '</span></h3>' +
+            '<p class="meta">' + esc(p.stage ? stageText(p.stage) : '') + ((p.procedures && p.procedures.length) ? ' · ' + esc(p.procedures.join(' · ')) : '') +
+            ' · <span class="bidi" dir="ltr">' + esc(p.phone || '') + '</span></p></div>' +
+            '<div class="row-actions"><button type="button" class="btn btn-primary" data-action="view-patient" data-id="' + esc(p.id) + '">' + esc(t('viewProfile')) + '</button>' +
+            '<button type="button" class="btn" data-action="draft-patient" data-id="' + esc(p.id) + '">' + esc(t('reminderGenerate')) + '</button></div></article>';
+        }).join('') + '</div>';
+      }
+      return html;
+    }).join('');
+    log.scrollTop = log.scrollHeight;
+  }
+  function cloudChat(prompt, matches) {
+    var summaries = (matches || []).slice(0, 30).map(function (p) {
+      return { code: p.code, name: p.name, phone: p.phone, whatsapp: p.whatsapp, stage: p.stage, procedures: p.procedures || [], consent: !!(p.consent && p.consent.given) };
+    });
+    return fetch('/api/ai/chat', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: prompt, patients: summaries })
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return j && j.reply ? j.reply : null; });
+  }
+  async function askAssistant(q) {
+    q = (q || '').trim();
+    if (!q) return;
+    assistantHistory.push({ mine: true, text: q });
+    var entry = { mine: false, text: '', codes: [] };
+    assistantHistory.push(entry);
+    renderAssistantLog();
+    var scope = $('assistantScope') ? $('assistantScope').value : 'records';
+    if (scope === 'general') {
+      entry.text = t('assistantGeneralLocal');
+      if (data.settings.cloudAi) {
+        try { var gc = await cloudChat(q, []); if (gc) entry.text = gc; } catch (e) {}
+      }
+    } else {
+      var r = Core.assistantSearch(data.patients, q);
+      entry.codes = r.matches.slice(0, 50).map(function (p) { return p.id; });
+      if (!r.matches.length) entry.text = t('assistantNoMatch');
+      else if (r.draft && r.matches.length === 1) {
+        var tpl = allTemplates()[0];
+        entry.text = t('assistantDraftLabel') + '\n' + (tpl ? Core.fillTemplate(tpl.body, reminderFields(r.matches[0])) : '');
+      } else entry.text = t('assistantFound', { count: fmtNum(r.matches.length) });
+      if (data.settings.cloudAi && r.matches.length) {
+        try { var cc = await cloudChat(q, r.matches); if (cc) entry.text += '\n\n' + t('cloudSuggestionLabel') + ' ' + cc; } catch (e) {}
+      }
+    }
+    renderAssistantLog();
+  }
+  $('assistantForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var inp = $('assistantText');
+    askAssistant(inp.value);
+    inp.value = '';
+  });
+
   /* Settings */
   $('sLocale').value = locale();
   $('sClinic').value = data.settings.clinicName || '';
   $('sPlan').value = data.settings.plan || 'none';
+  if ($('sCloudAi')) $('sCloudAi').checked = !!data.settings.cloudAi;
   $('settingsForm').addEventListener('submit', function (ev) {
     ev.preventDefault();
     data.settings.locale = $('sLocale').value;
     data.settings.clinicName = $('sClinic').value.trim();
     data.settings.plan = $('sPlan').value;
+    data.settings.cloudAi = $('sCloudAi') ? $('sCloudAi').checked : false;
     persist();
     I18n.setLocale(data.settings.locale);
     I18n.applyTranslations(document);
@@ -535,11 +756,26 @@
     I18n.applyTranslations(document);
     closePatientForm(); resetAppointmentForm();
     $('sLocale').value = 'fa'; $('sClinic').value = ''; $('sPlan').value = 'none';
+    if ($('sCloudAi')) $('sCloudAi').checked = false;
+    assistantHistory = []; renderAssistantLog();
     renderAll();
     toast(t('dataCleared'));
   });
 
   /* Init */
+  (function initQuickPrompts() {
+    var box = $('assistantQuick');
+    if (!box) return;
+    ['quick1', 'quick2', 'quick3', 'quick4'].forEach(function (k) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn';
+      b.setAttribute('data-i18n', k);
+      b.textContent = t(k);
+      b.addEventListener('click', function () { askAssistant(t(k)); });
+      box.appendChild(b);
+    });
+  })();
   I18n.applyTranslations(document);
   resetAppointmentForm();
   renderAll();

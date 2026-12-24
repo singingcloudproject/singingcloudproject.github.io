@@ -1,31 +1,71 @@
-# Source inspection notes (2026-12-24)
+# Source inspection notes
 
-This file records what was actually inspected before INTERMED was built, so
-nothing is claimed that did not happen.
+Updated 2026-12-24 after the Aurora ZIP was made available via Google Drive.
 
-- **Aurora ZIP / handoff brief:** no ZIP, handoff brief, or Aurora workspace
-  snapshot was present in the Arena workspace
-  (`/home/user/singingcloudproject.github.io` contained only the Singing Cloud
-  marketing site). A filesystem search for `*.zip`, `*aurora*`, `*rhino*`,
-  `*handoff*` found nothing.
-- **Original GitHub repository `rhinoplasty`:** checked read-only via the
-  authenticated GitHub API as `singingcloudproject`.
-  `GET repos/singingcloudproject/rhinoplasty` → **404 Not Found**, and no
-  repository named `rhinoplasty` exists under that account. If Aurora lives
-  under a different owner that this token cannot access, it was **not** copied.
-- **Destination `singingcloudproject/intermed`:** checked before creation →
-  404 (did not exist), so it was created new, private, with fresh git history.
-  Aurora's `.git` was not carried over (none was available), and Aurora was
-  not forked, pushed to, modified, renamed, or deleted.
-- **Secrets / data:** no `.env` files, credentials, WhatsApp sessions, or
-  patient records were copied (none were available). `.gitignore` blocks them.
+## Aurora ZIP (authoritative snapshot used)
 
-## Consequence
+- Found on the user's Google Drive as `aurora-source.zip` (29,937 bytes,
+  modified 2026-12-24), downloaded read-only through the Drive connector and
+  extracted only under `/tmp` for inspection. It was not committed to git.
+- Contents (16 files): `app/index.html`, `app/main.js` (50 KB single-file
+  vanilla app), `app/styles/shell.css`, `app/manifest.webmanifest`,
+  `app/sw.js`, `app/icon-*.png`, `server/frontend.mjs`, `server/static.mjs`,
+  `server/whatsapp.mjs`, `package.json`, `.env.example`, `.gitignore`.
+- The ZIP contains **no** `.git` history, no `.env` (placeholder example only),
+  no WhatsApp auth/session files, and no patient/browser data — matching the
+  handoff brief (`INTERMED-HANDOFF.md`).
 
-INTERMED was built to the brief's description of Aurora — vanilla HTML/CSS/JS
-frontend, Node backend, mobile layout, patients/appointments centred, manual
-registration, profiles, daily reception schedule, editable appointments,
-consent, notes, photo records, care templates, no facial simulation in the
-main interface — **not** copied file-by-file from Aurora. If the real Aurora
-snapshot becomes available, diff it against this tree and port any useful
-workflows that are missing here; do not overwrite this repo blindly.
+## Original GitHub repository `rhinoplasty`
+
+- Re-checked read-only via the authenticated GitHub API as
+  `singingcloudproject`: `GET repos/singingcloudproject/rhinoplasty` → **404**.
+  The owner/URL from the handoff were not verified, and no accessible
+  `rhinoplasty` repo exists under this account, so there is no second
+  version to conflict with the ZIP. The ZIP + handoff were therefore used as
+  the foundation, per the user's instruction.
+- Aurora / `rhinoplasty` was never pushed to, modified, renamed, or deleted.
+
+## What was ported from Aurora into INTERMED
+
+Kept and reworked into the Persian-first RTL build (locale layer, landing
+page, Jalali display, tests):
+
+- Patient registry with search, **profile date**, phone + separate WhatsApp
+  number, procedures/services, follow-up **stage**, consent, notes, deletion.
+- Patient-linked **appointments** (date, optional time, reason, status),
+  daily reception agenda with previous/today/next/**all dates**, status and
+  patient search filters; optional first appointment captured at registration.
+- Patient **filters** on the board (stage, consent) and result count.
+- **Care templates** based on Aurora's six message sections with
+  `{name} {code} {procedure} {stage} {clinic}` placeholders, filled per patient.
+- Clinical **photo records** with type (before/during/after), date and caption,
+  plus side-by-side **drag comparison** of two record photos.
+- **Reminder drafting**: template-filled message per patient with copy,
+  `wa.me` and `sms:` links (no session/credentials involved).
+- **Local assistant**: in-browser patient search (name/code/phone/stage/consent,
+  Persian or English) and reminder drafting, with optional cloud answers via
+  the server (`/api/ai/chat`, key from server env only).
+- **PWA shell**: adapted manifest (INTERMED, fa/RTL), service worker, icons.
+- **Optional backend** (`server/whatsapp.mjs`, Baileys + Groq, from Aurora,
+  plus a cleaned-up `server/frontend.mjs` static+proxy server on :8080):
+  not started by the default `npm start`; requires `npm install`, a real
+  WhatsApp pairing, and a server-side `.env`. `server/wa_auth/` is git-ignored.
+
+## What was deliberately NOT ported
+
+- **Facial simulator** (MediaPipe/Canvas warping, `simulator`/`controls`/
+  `renderWarp` code and its landmark/filter tables): excluded entirely —
+  not in navigation, markup, or product messaging. Photo comparison here is
+  plain before/during/after documentation only.
+- **Social share cards** and consent-gated public sharing: excluded from the
+  main interface (documented as a future, separately-consented feature).
+- Aurora's cosmetic-procedure catalogues (rhinoplasty/blepharoplasty/… filter
+  sets) were generalised to free-text services and follow-up stages suitable
+  for doctors, dentists, and multi-doctor clinics.
+
+## Earlier build
+
+INTERMED was first built from the handoff brief alone (before the ZIP was
+available). This adaptation replaces that placeholder foundation with the real
+Aurora workflows above, while preserving the Persian RTL interface, landing
+page, locale layer, and test suite developed in the earlier turns.

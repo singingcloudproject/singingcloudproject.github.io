@@ -6,6 +6,10 @@
   <meta name="description" content="اینترمد — سامانه فارسی مدیریت بیماران و نوبت‌دهی کلینیک؛ پرونده بیمار، برنامه پذیرش امروز و نوبت‌دهی ساده" />
   <meta name="theme-color" content="#0f766e" />
   <title>اینترمد · INTERMED</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="اینترمد" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
@@ -30,6 +34,7 @@
         <button type="button" class="nav-btn" data-view-btn="patients" role="tab"><span aria-hidden="true">👥</span> <span data-i18n="navPatients">بیماران</span></button>
         <button type="button" class="nav-btn" data-view-btn="daily" role="tab"><span aria-hidden="true">🗓️</span> <span data-i18n="navDaily">پذیرش امروز</span></button>
         <button type="button" class="nav-btn" data-view-btn="appointments" role="tab"><span aria-hidden="true">📅</span> <span data-i18n="navAppointments">نوبت‌ها</span></button>
+        <button type="button" class="nav-btn" data-view-btn="assistant" role="tab"><span aria-hidden="true">💬</span> <span data-i18n="navAssistant">دستیار جست‌وجو</span></button>
         <button type="button" class="nav-btn" data-view-btn="templates" role="tab"><span aria-hidden="true">📝</span> <span data-i18n="navTemplates">قالب‌های آماده</span></button>
         <button type="button" class="nav-btn" data-view-btn="settings" role="tab"><span aria-hidden="true">⚙️</span> <span data-i18n="navSettings">تنظیمات</span></button>
       </div>
@@ -109,8 +114,18 @@
             <small class="field-error" data-error-for="phone"></small>
           </label>
           <label>
+            <span data-i18n="whatsappNumber">شماره واتس‌اپ</span>
+            <input id="pWhatsapp" type="tel" inputmode="tel" dir="ltr" class="bidi-input" />
+          </label>
+          <label>
             <span data-i18n="patientCode">شماره پرونده</span>
             <input id="pCode" type="text" dir="ltr" class="bidi-input" />
+          </label>
+          <label>
+            <span data-i18n="profileDate">تاریخ ثبت پرونده</span>
+            <input id="pProfileDate" type="date" dir="ltr" />
+            <small data-i18n="gregorianInputHint">تاریخ را به میلادی وارد کنید؛ نمایش آن در اینترمد به‌صورت شمسی خواهد بود.</small>
+            <small class="date-display" id="pProfileDateDisplay"></small>
           </label>
           <label>
             <span data-i18n="gender">جنسیت</span>
@@ -129,9 +144,40 @@
             <small class="field-error" data-error-for="birthDate"></small>
           </label>
           <label>
-            <span data-i18n="doctorOrClinic">پزشک / کلینیک</span>
+            <span data-i18n="followupStage">وضعیت پیگیری</span>
+            <select id="pStage">
+              <option value="" data-i18n="stageAny">همه وضعیت‌های پیگیری</option>
+              <option value="first-visit" data-i18n="stageFirstVisit">ویزیت اول</option>
+              <option value="in-treatment" data-i18n="stageInTreatment">در حال درمان</option>
+              <option value="awaiting-followup" data-i18n="stageAwaitingFollowup">در انتظار پیگیری</option>
+              <option value="needs-followup" data-i18n="stageNeedsFollowup">نیازمند پیگیری فوری</option>
+              <option value="completed" data-i18n="stageCompleted">تکمیل‌شده</option>
+            </select>
+          </label>
+          <label>
+            <span data-i18n="treatments">خدمت یا درمان</span>
+            <input id="pTreatments" type="text" />
+            <small data-i18n="treatmentsHint">برای مثال: ویزیت، ایمپلنت، ارتودنسی — چند مورد را با ویرگول جدا کنید.</small>
+          </label>
+          <label>
+            <span data-i18n="doctorOrClinic">پزشک یا کلینیک</span>
             <input id="pDoctor" type="text" />
           </label>
+        </div>
+        <div id="firstApptFields">
+          <h4 data-i18n="firstAppointment">نوبت اول بیمار (اختیاری)</h4>
+          <div class="grid2">
+            <label>
+              <span data-i18n="appointmentDate">تاریخ نوبت</span>
+              <input id="pFirstApptDate" type="date" dir="ltr" />
+              <small data-i18n="gregorianInputHint">تاریخ را به میلادی وارد کنید؛ نمایش آن در اینترمد به‌صورت شمسی خواهد بود.</small>
+            </label>
+            <label>
+              <span data-i18n="appointmentTime">ساعت (اختیاری)</span>
+              <input id="pFirstApptTime" type="time" dir="ltr" />
+            </label>
+          </div>
+          <small class="field-error" data-error-for="firstAppt"></small>
         </div>
         <label>
           <span data-i18n="patientNotesField">یادداشت اولیه</span>
@@ -147,6 +193,28 @@
         <span class="sr-only" data-i18n="navPatients">بیماران</span>
         <input id="patientSearch" type="search" data-i18n-placeholder="searchPatientsPlaceholder" placeholder="جست‌وجو با نام، شماره تلفن یا شماره پرونده…" />
       </label>
+      <div class="card filters-row">
+        <label>
+          <span data-i18n="followupStage">وضعیت پیگیری</span>
+          <select id="patientStageFilter">
+            <option value="" data-i18n="stageAny">همه وضعیت‌های پیگیری</option>
+            <option value="first-visit" data-i18n="stageFirstVisit">ویزیت اول</option>
+            <option value="in-treatment" data-i18n="stageInTreatment">در حال درمان</option>
+            <option value="awaiting-followup" data-i18n="stageAwaitingFollowup">در انتظار پیگیری</option>
+            <option value="needs-followup" data-i18n="stageNeedsFollowup">نیازمند پیگیری فوری</option>
+            <option value="completed" data-i18n="stageCompleted">تکمیل‌شده</option>
+          </select>
+        </label>
+        <label>
+          <span data-i18n="filterConsentLabel">وضعیت رضایت</span>
+          <select id="patientConsentFilter">
+            <option value="all" data-i18n="consentFilterAny">همه بیماران</option>
+            <option value="given" data-i18n="consentGiven">رضایت بیمار ثبت شده است</option>
+            <option value="notgiven" data-i18n="consentNotGiven">رضایت بیمار هنوز ثبت نشده است</option>
+          </select>
+        </label>
+        <span class="pill" id="patientCount"></span>
+      </div>
       <div id="patientList" class="list"></div>
       <p id="noPatients" class="empty card" hidden>
         <strong data-i18n="noPatients">هنوز بیماری ثبت نشده است.</strong><br/>
@@ -211,6 +279,25 @@
       </div>
 
       <div class="card">
+        <h3 data-i18n="reminderTitle">یادآوری برای بیمار</h3>
+        <label>
+          <span data-i18n="reminderTemplate">قالب پیام</span>
+          <select id="reminderTemplate"></select>
+        </label>
+        <label>
+          <span data-i18n="reminderText">متن پیام</span>
+          <textarea id="reminderText" rows="4"></textarea>
+        </label>
+        <div class="row-actions">
+          <button type="button" class="btn btn-primary" id="btnGenReminder" data-i18n="reminderGenerate">تهیه متن یادآوری</button>
+          <button type="button" class="btn" id="btnCopyReminder" data-i18n="reminderCopy">کپی متن</button>
+          <a class="btn" id="reminderWaLink" href="#" target="_blank" rel="noopener" data-i18n="reminderWhatsApp">باز کردن در واتس‌اپ</a>
+          <a class="btn" id="reminderSmsLink" href="#" data-i18n="reminderSms">ارسال با پیامک</a>
+        </div>
+        <p class="hint" data-i18n="reminderNote">در این نسخه، متن آماده می‌شود و با دکمه‌های بالا در واتس‌اپ یا برنامه پیامک شما باز می‌شود؛ ارسال مستقیم از شماره کلینیک نیازمند سرور پشتیبان است.</p>
+      </div>
+
+      <div class="card">
         <h3 data-i18n="photos">تصاویر پرونده</h3>
         <p class="hint" data-i18n="photosHint">تصاویر مربوط به روند درمان را با یک توضیح کوتاه کنار پرونده بیمار ذخیره کنید. شبیه‌سازی چهره در اینترمد وجود ندارد.</p>
         <div class="grid2">
@@ -219,13 +306,34 @@
             <input type="text" id="photoCaption" />
           </label>
           <label>
-            <span data-i18n="choosePhoto">انتخاب عکس</span>
+            <span data-i18n="photoKind">نوع تصویر</span>
+            <select id="photoKind">
+              <option value="before" data-i18n="kindBefore">پیش از درمان</option>
+              <option value="during" data-i18n="kindDuring" selected>حین درمان</option>
+              <option value="after" data-i18n="kindAfter">پس از درمان</option>
+            </select>
+          </label>
+          <label>
+            <span data-i18n="photoDate">تاریخ تصویر</span>
+            <input type="date" id="photoDate" dir="ltr" />
+            <small data-i18n="gregorianInputHint">تاریخ را به میلادی وارد کنید؛ نمایش آن در اینترمد به‌صورت شمسی خواهد بود.</small>
+          </label>
+          <label>
+            <span data-i18n="choosePhoto">انتخاب تصویر</span>
             <input type="file" id="photoFile" accept="image/*" />
           </label>
         </div>
         <button type="button" class="btn btn-primary" id="btnAddPhoto" data-i18n="addPhoto">افزودن عکس</button>
         <div id="photoList" class="photo-grid"></div>
         <p id="noPhotos" class="empty" data-i18n="noPhotos" hidden>عکسی برای این بیمار ثبت نشده است.</p>
+        <h4 data-i18n="comparePhotos">مقایسه تصاویر پرونده</h4>
+        <div class="grid2">
+          <label><span data-i18n="compareFirst">تصویر زیرین</span><select id="compareA"></select></label>
+          <label><span data-i18n="compareSecond">تصویر رویی</span><select id="compareB"></select></label>
+        </div>
+        <label><span class="sr-only" data-i18n="comparePhotos">مقایسه تصاویر پرونده</span><input type="range" id="compareRange" min="0" max="100" value="50" /></label>
+        <div id="photoCompare" class="compare-box"></div>
+        <p id="compareEmpty" class="empty" data-i18n="compareEmpty" hidden>برای مقایسه، دست‌کم دو تصویر لازم است.</p>
       </div>
     </section>
 
@@ -245,6 +353,7 @@
             <button type="button" class="btn" id="btnPrevDay" data-i18n="previousDay">روز قبل</button>
             <button type="button" class="btn btn-primary" id="btnToday" data-i18n="today">امروز</button>
             <button type="button" class="btn" id="btnNextDay" data-i18n="nextDay">روز بعد</button>
+            <button type="button" class="btn" id="btnAllDates" data-i18n="allAppointments">همه نوبت‌ها</button>
           </div>
         </div>
         <p class="daily-heading" id="dailyHeading"></p>
@@ -303,8 +412,49 @@
         </div>
       </form>
 
+      <div class="card filters-row">
+        <label>
+          <span data-i18n="appointmentPatient">بیمار</span>
+          <input id="apptSearch" type="search" data-i18n-placeholder="apptSearchPlaceholder" placeholder="جست‌وجو با نام یا شماره پرونده بیمار…" />
+        </label>
+        <label>
+          <span data-i18n="appointmentStatus">وضعیت</span>
+          <select id="apptStatusFilter">
+            <option value="all" data-i18n="apptStatusAny">همه وضعیت‌ها</option>
+            <option value="planned" data-i18n="statusPlanned">ثبت‌شده</option>
+            <option value="done" data-i18n="statusDone">انجام‌شده</option>
+            <option value="cancelled" data-i18n="statusCancelled">لغوشده</option>
+          </select>
+        </label>
+        <button type="button" class="btn" id="btnClearApptFilters" data-i18n="clearApptFilters">پاک‌کردن فیلترها</button>
+      </div>
       <div id="appointmentList" class="list"></div>
       <p id="noAppointments" class="empty card" data-i18n="noUpcomingAppointments" hidden>نوبت آینده‌ای ثبت نشده است.</p>
+    </section>
+
+    <!-- ===== Assistant ===== -->
+    <section class="view" id="view-assistant" aria-labelledby="assistantTitle">
+      <div class="section-head"><h2 id="assistantTitle" data-i18n="assistantTitle">دستیار جست‌وجوی بیمار</h2></div>
+      <div class="card">
+        <p class="hint" data-i18n="assistantHint">در همین مرورگر و بدون ارسال اطلاعات به جایی، پرونده‌ها را جست‌وجو می‌کند و در صورت نیاز پیش‌نویس یادآوری می‌سازد. هیچ پیامی از اینجا ارسال نمی‌شود.</p>
+        <div class="row-actions quick-row" id="assistantQuick"></div>
+        <label>
+          <span data-i18n="assistantScopeLabel">نوع پرسش</span>
+          <select id="assistantScope">
+            <option value="records" data-i18n="assistantScopeRecords">پرونده‌ها و پیش‌نویس یادآوری</option>
+            <option value="general" data-i18n="assistantScopeGeneral">پرسش عمومی (بدون اطلاعات بیمار)</option>
+          </select>
+        </label>
+        <div id="assistantLog" class="chatlog" role="log" aria-live="polite">
+          <div class="bubble" data-i18n="assistantEmptyTry">یکی از پرسش‌های سریع را بزنید، یا نام، شماره تماس یا شماره پرونده بیمار را بنویسید.</div>
+        </div>
+        <form id="assistantForm" class="row-actions">
+          <label class="grow"><span class="sr-only" data-i18n="assistantTitle">دستیار جست‌وجوی بیمار</span>
+            <input id="assistantText" type="text" maxlength="500" data-i18n-placeholder="assistantPlaceholder" placeholder="برای مثال: بیمار IM-0001 را پیدا کن…" />
+          </label>
+          <button type="submit" class="btn btn-primary" data-i18n="assistantSend">جست‌وجو</button>
+        </form>
+      </div>
     </section>
 
     <!-- ===== Templates ===== -->
@@ -345,6 +495,11 @@
           </select>
           <small data-i18n="subscriptionPrototype">در این نسخه آزمایشی، وضعیت اشتراک فقط یک تنظیم نمایشی است و هیچ پرداختی انجام نمی‌شود.</small>
         </label>
+        <label class="check-row">
+          <input type="checkbox" id="sCloudAi" />
+          <span data-i18n="cloudAiLabel">پاسخ ابری از طریق سرور</span>
+        </label>
+        <small class="hint" data-i18n="cloudAiNote">کلید Groq فقط روی سرور و از متغیر محیطی GROQ_API_KEY خوانده می‌شود و در مرورگر ذخیره نمی‌شود.</small>
         <button type="submit" class="btn btn-primary" data-i18n="saveSettings">ذخیره تنظیمات</button>
       </form>
 
@@ -379,5 +534,10 @@
   <script src="js/i18n.js"></script>
   <script src="js/store.js"></script>
   <script src="js/app.js"></script>
+<script>
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+</script>
 </body>
 </html>

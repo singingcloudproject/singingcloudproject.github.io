@@ -7,3 +7,5 @@ whatsapp-session/
 whatsapp-sessions/
 dist/
 .DS_Store
+server/wa_auth/
+wa_auth/

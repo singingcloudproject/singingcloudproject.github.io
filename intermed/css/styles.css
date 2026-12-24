@@ -228,3 +228,23 @@ input[type="checkbox"] { width: auto; }
   .feature-grid { grid-template-columns: 1fr; }
   .hero-actions .btn { flex: 1 1 100%; }
 }
+
+/* ===== Aurora-ported additions: filters, assistant, reminders, photo compare ===== */
+.filters-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 4px 14px; align-items: end; }
+.filters-row label { margin-bottom: 0; }
+.filters-row .pill { align-self: center; }
+@media (max-width: 680px) { .filters-row { grid-template-columns: 1fr; } .filters-row label { margin-bottom: 12px; } }
+.grow { flex: 1; min-width: 180px; margin-bottom: 0; }
+.chatlog { max-height: 55vh; overflow: auto; min-height: 150px; border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 12px; background: #f8fbfa; }
+.bubble { white-space: pre-wrap; background: #e9f4f0; border-radius: 12px; padding: 10px 14px; margin: 8px 0; }
+.bubble.mine { background: #fdf3e3; margin-inline-start: 12%; }
+.quick-row .btn { font-size: .9rem; padding: 7px 12px; }
+.assistant-results { display: grid; gap: 8px; margin: 8px 0; }
+.compare-box {
+  position: relative; width: min(100%, 560px); margin: 10px auto; aspect-ratio: 4/3;
+  background: #eee; border-radius: 12px; overflow: hidden; border: 1px solid var(--line);
+}
+.compare-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #eee; }
+.compare-box img.top { z-index: 2; }
+input[type="range"] { width: 100%; accent-color: var(--brand); }
+.photo-card .kind { color: var(--brand-dark); font-weight: 700; font-size: .82rem; }

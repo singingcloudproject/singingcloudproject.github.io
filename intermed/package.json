@@ -8,9 +8,15 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test tests/smoke.test.mjs",
-    "check": "node --check server.js && node --check js/core.js && node --check js/i18n.js && node --check js/store.js && node --check js/app.js"
+    "check": "node --check server.js && node --check js/core.js && node --check js/i18n.js && node --check js/store.js && node --check js/app.js && node --check server/frontend.mjs && node --check server/whatsapp.mjs",
+    "backend": "node server/whatsapp.mjs",
+    "frontend": "node server/frontend.mjs"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
+  },
+  "optionalDependencies": {
+    "@whiskeysockets/baileys": "^7.0.0-rc.9",
+    "qrcode": "^1.5.4"
   }
 }

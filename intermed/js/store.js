@@ -9,14 +9,14 @@
 
   var BUILTIN_TEMPLATES = [
     { id: 'tpl-aftercare', builtin: true, key: 'aftercare',
-      titleFa: 'مراقبت پس از درمان', bodyFa: 'استراحت کافی داشته باشید، داروی تجویزشده را طبق دستور مصرف کنید و در صورت تب، درد شدید یا خونریزی غیرعادی سریع با کلینیک تماس بگیرید.',
-      titleEn: 'After-care', bodyEn: 'Rest well, take prescribed medication as directed, and contact the clinic promptly for fever, severe pain or unusual bleeding.' },
+      titleFa: 'مراقبت‌های پس از درمان', bodyFa: 'پس از درمان، استراحت کافی داشته باشید و داروهای تجویزشده را دقیقاً طبق دستور پزشک مصرف کنید. در صورت تب، درد شدید، تورم غیرعادی یا خونریزی، سریعاً با کلینیک تماس بگیرید.',
+      titleEn: 'After-care instructions', bodyEn: 'Rest well after your treatment and take any prescribed medication exactly as your doctor instructed. Contact the clinic promptly if you have fever, severe pain, unusual swelling or bleeding.' },
     { id: 'tpl-previsit', builtin: true, key: 'previsit',
-      titleFa: 'آمادگی پیش از ویزیت', bodyFa: 'لطفاً مدارک پزشکی، لیست داروها و کارت شناسایی را همراه داشته باشید و ۱۰ دقیقه زودتر در پذیرش حاضر شوید.',
-      titleEn: 'Before your visit', bodyEn: 'Please bring your medical documents, medication list and ID, and arrive 10 minutes early.' },
+      titleFa: 'آمادگی پیش از ویزیت', bodyFa: 'لطفاً مدارک پزشکی، نسخه‌ها و فهرست داروهای مصرفی خود را همراه داشته باشید و حدود ۱۰ دقیقه پیش از ساعت نوبت، در پذیرش حاضر شوید.',
+      titleEn: 'Before your visit', bodyEn: 'Please bring your medical documents, prescriptions and a list of your current medication, and arrive at reception about 10 minutes before your appointment time.' },
     { id: 'tpl-followup', builtin: true, key: 'followup',
-      titleFa: 'پیگیری درمان', bodyFa: 'وضعیتتان را در روزهای آینده بررسی می‌کنیم؛ در صورت تغییر علائم یا پرسش، با کلینیک در تماس باشید.',
-      titleEn: 'Follow-up', bodyEn: 'We will review your progress in the coming days; contact the clinic if symptoms change or you have questions.' }
+      titleFa: 'پیگیری روند درمان', bodyFa: 'برای پیگیری روند درمان، در روزهای آینده وضعیت شما بررسی می‌شود. اگر علائم جدیدی داشتید یا پرسش مرتبطی برایتان پیش آمد، با کلینیک در تماس باشید.',
+      titleEn: 'Follow-up', bodyEn: 'We will check on your progress over the coming days. Please contact the clinic if you notice new symptoms or have any related questions.' }
   ];
 
   function templateText(tpl, locale) {
@@ -71,20 +71,20 @@
     var today = Core.todayISO();
     var tomorrow = Core.addDaysISO(today, 1);
     var p1 = {
-      id: Core.makeId('pat'), code: 'IM-0001', name: 'بیمار تستی یک', phone: '09120000001',
-      birthDate: '1990-05-17', gender: 'female', doctorOrClinic: 'کلینیک تستی',
-      notes: [{ id: Core.makeId('note'), createdAt: today, text: 'یادداشت تستی — این رکورد واقعی نیست.' }],
+      id: Core.makeId('pat'), code: 'IM-0001', name: 'بیمار نمونه یک', phone: '09120000001',
+      birthDate: '1990-05-17', gender: 'female', doctorOrClinic: 'کلینیک نمونه',
+      notes: [{ id: Core.makeId('note'), createdAt: today, text: 'این پرونده نمونه است و بیمار واقعی نیست.' }],
       consent: null, photos: []
     };
     var p2 = {
-      id: Core.makeId('pat'), code: 'IM-0002', name: 'بیمار تستی دو', phone: '09120000002',
-      birthDate: '1985-11-02', gender: 'male', doctorOrClinic: 'کلینیک تستی',
-      notes: [], consent: { given: true, dateISO: today, note: 'رضایت تستی (نمونه اولیه)' }, photos: []
+      id: Core.makeId('pat'), code: 'IM-0002', name: 'بیمار نمونه دو', phone: '09120000002',
+      birthDate: '1985-11-02', gender: 'male', doctorOrClinic: 'کلینیک نمونه',
+      notes: [], consent: { given: true, dateISO: today, note: 'رضایت نمونه (نسخه آزمایشی)' }, photos: []
     };
     data.patients = [p1, p2];
     data.appointments = [
-      { id: Core.makeId('appt'), patientId: p1.id, dateISO: today, time: '09:30', title: 'ویزیت تستی', doctor: 'پزشک تستی', status: 'planned' },
-      { id: Core.makeId('appt'), patientId: p2.id, dateISO: tomorrow, time: '11:00', title: 'پیگیری تستی', doctor: 'پزشک تستی', status: 'planned' }
+      { id: Core.makeId('appt'), patientId: p1.id, dateISO: today, time: '09:30', title: 'ویزیت نمونه', doctor: 'پزشک نمونه', status: 'planned' },
+      { id: Core.makeId('appt'), patientId: p2.id, dateISO: tomorrow, time: '11:00', title: 'پیگیری نمونه', doctor: 'پزشک نمونه', status: 'planned' }
     ];
     return data;
   }

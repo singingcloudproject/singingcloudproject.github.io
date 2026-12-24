@@ -80,6 +80,27 @@ test('smoke workflow: add patient -> book appointment -> daily schedule + profil
   assert.equal(Core.searchPatients(patients, '۰۹۱۲')[0].id, p.id);
 });
 
+test('landing home + polished Persian vocabulary', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /id="view-home"/);
+  assert.match(html, /data-goto="patients"/);
+  assert.match(html, /data-goto="daily"/);
+  assert.match(html, /data-goto="appointments"/);
+  assert.equal((html.match(/feature-card/g) || []).length >= 6, true);
+  assert.match(html, /id="homeTodayList"/);
+  // Natural clinic vocabulary, not literal translations.
+  I18n.setLocale('fa');
+  assert.equal(I18n.t('patientCode'), 'شماره پرونده');
+  assert.equal(I18n.t('statusPlanned'), 'ثبت‌شده');
+  assert.equal(I18n.t('statusDone'), 'انجام‌شده');
+  assert.equal(I18n.t('appointmentTitle'), 'علت مراجعه');
+  assert.equal(I18n.t('navDaily'), 'پذیرش امروز');
+  assert.match(I18n.t('landingHeroTitle'), /منظم‌تر/);
+  // Consent date field is labelled as consent date, not appointment date.
+  const consentLabel = html.match(/data-i18n="([^"]+)">[^<]*<\/span>\s*<input[^>]*id="consentDate"/);
+  assert.ok(consentLabel && consentLabel[1] === 'consentDate', `consent label key: ${consentLabel && consentLabel[1]}`);
+});
+
 test('server serves health + Persian RTL index', async () => {
   const server = require('../server.js');
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));

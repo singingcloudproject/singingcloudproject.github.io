@@ -53,7 +53,7 @@
   }
 
   function showView(name) {
-    var map = { patients: 'view-patients', profile: 'view-profile', daily: 'view-daily', appointments: 'view-appointments', templates: 'view-templates', settings: 'view-settings' };
+    var map = { home: 'view-home', patients: 'view-patients', profile: 'view-profile', daily: 'view-daily', appointments: 'view-appointments', templates: 'view-templates', settings: 'view-settings' };
     Object.keys(map).forEach(function (k) { $(map[k]).classList.toggle('is-active', k === name); });
     var navName = name === 'profile' ? 'patients' : name;
     document.querySelectorAll('[data-view-btn]').forEach(function (b) {
@@ -242,8 +242,28 @@
     if (data.settings.clinicName) document.title = data.settings.clinicName + ' · ' + t('appName');
   }
 
+  function renderHome() {
+    var today = Core.todayISO();
+    var dateEl = $('homeTodayDate');
+    if (dateEl) dateEl.textContent = fmtDate(today);
+    var list = Core.appointmentsOnDate(data.appointments, today);
+    var box = $('homeTodayList');
+    if (box) {
+      box.innerHTML = list.map(function (a) {
+        var p = patientById(a.patientId);
+        return '<div class="home-appt"><div><span class="t bidi" dir="ltr">' + esc(a.time || '') + '</span></div>' +
+          '<div><span class="n">' + esc(p ? p.name : '—') + '</span>' +
+          '<span class="r">' + esc(a.title || statusText(a.status)) + (a.doctor ? ' · ' + esc(a.doctor) : '') + '</span></div>' +
+          statusPill(a.status) + '</div>';
+      }).join('');
+    }
+    var empty = $('homeTodayEmpty');
+    if (empty) empty.hidden = list.length !== 0;
+  }
+
   function renderAll() {
     renderStats();
+    renderHome();
     renderPatients();
     renderAppointments();
     renderDaily();
@@ -260,6 +280,13 @@
   /* ---------- Events ---------- */
   document.querySelectorAll('[data-view-btn]').forEach(function (b) {
     b.addEventListener('click', function () { showView(b.getAttribute('data-view-btn')); });
+  });
+  document.querySelectorAll('[data-goto]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var dest = b.getAttribute('data-goto');
+      if (dest === 'appointments') resetAppointmentForm();
+      showView(dest);
+    });
   });
 
   $('btnNewPatient').addEventListener('click', function () { openPatientForm(null); });
@@ -315,7 +342,7 @@
     data.patients = data.patients.filter(function (x) { return x.id !== p.id; });
     data.appointments = data.appointments.filter(function (a) { return a.patientId !== p.id; });
     currentPatientId = null;
-    persist(); renderAll(); showView('patients'); toast(t('patientSaved'));
+    persist(); renderAll(); showView('patients'); toast(t('patientDeletedMsg'));
   });
   $('btnBookForPatient').addEventListener('click', function () {
     showView('appointments');
@@ -516,4 +543,5 @@
   I18n.applyTranslations(document);
   resetAppointmentForm();
   renderAll();
+  showView('home');
 })();

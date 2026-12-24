@@ -13,35 +13,35 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <header class="app-header">
-    <div class="wrap header-row">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">IM</div>
-        <div>
-          <h1><span data-i18n="appName">اینترمد</span> <span class="brand-latin bidi" dir="ltr">INTERMED</span></h1>
-          <p data-i18n="appTagline">سامانه مدیریت بیماران و نوبت‌دهی کلینیک</p>
-        </div>
-      </div>
-      <span class="badge badge-warn" data-i18n="prototypeBadge">نسخه آزمایشی</span>
-    </div>
-    <p class="wrap prototype-note" role="note">
-      <strong data-i18n="prototypeBadge">نسخه آزمایشی</strong> —
-      <span data-i18n="prototypeWarning">این نسخه آزمایشی است؛ اطلاعات فقط روی همین مرورگر ذخیره می‌شود و ورود امن به حساب کاربری، پرونده مشترک و پرداخت واقعی در آن وجود ندارد. لطفاً فقط از اطلاعات نمونه استفاده کنید.</span>
-    </p>
-    <nav class="main-nav" aria-label="INTERMED">
-      <div class="wrap nav-row" role="tablist">
-        <button type="button" class="nav-btn is-active" data-view-btn="home" role="tab"><span aria-hidden="true">🏠</span> <span data-i18n="navHome">خانه</span></button>
-        <button type="button" class="nav-btn" data-view-btn="patients" role="tab"><span aria-hidden="true">👥</span> <span data-i18n="navPatients">بیماران</span></button>
-        <button type="button" class="nav-btn" data-view-btn="daily" role="tab"><span aria-hidden="true">🗓️</span> <span data-i18n="navDaily">پذیرش امروز</span></button>
-        <button type="button" class="nav-btn" data-view-btn="appointments" role="tab"><span aria-hidden="true">📅</span> <span data-i18n="navAppointments">نوبت‌ها</span></button>
-        <button type="button" class="nav-btn" data-view-btn="assistant" role="tab"><span aria-hidden="true">💬</span> <span data-i18n="navAssistant">دستیار جست‌وجو</span></button>
-        <button type="button" class="nav-btn" data-view-btn="templates" role="tab"><span aria-hidden="true">📝</span> <span data-i18n="navTemplates">قالب‌های آماده</span></button>
-        <button type="button" class="nav-btn" data-view-btn="settings" role="tab"><span aria-hidden="true">⚙️</span> <span data-i18n="navSettings">تنظیمات</span></button>
-      </div>
-    </nav>
+  <header class="topbar">
+    <a class="brand" href="#" data-goto="home" aria-label="INTERMED">
+      <span class="brand-mark" aria-hidden="true">✧</span>
+      <span data-i18n="appName">اینترمد</span>
+      <span class="brand-latin bidi" dir="ltr">INTERMED</span>
+    </a>
+    <span id="identity" class="identity"></span>
   </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="nav-title" data-i18n="localWorkspace">فضای کاری</div>
+      <nav class="main-nav nav-row" aria-label="INTERMED">
+        <button type="button" class="nav-btn is-active" data-view-btn="home" role="tab"><b aria-hidden="true">⌂</b><span data-i18n="navHome">خانه</span></button>
+        <button type="button" class="nav-btn" data-view-btn="patients" role="tab"><b aria-hidden="true">♙</b><span data-i18n="navPatients">بیماران</span></button>
+        <button type="button" class="nav-btn" data-view-btn="daily" role="tab"><b aria-hidden="true">▦</b><span data-i18n="navDaily">پذیرش امروز</span></button>
+        <button type="button" class="nav-btn" data-view-btn="appointments" role="tab"><b aria-hidden="true">◷</b><span data-i18n="navAppointments">نوبت‌ها</span></button>
+        <button type="button" class="nav-btn" data-view-btn="assistant" role="tab"><b aria-hidden="true">✧</b><span data-i18n="navAssistant">دستیار جست‌وجو</span></button>
+        <button type="button" class="nav-btn" data-view-btn="templates" role="tab"><b aria-hidden="true">▤</b><span data-i18n="navTemplates">قالب‌های آماده</span></button>
+        <button type="button" class="nav-btn" data-view-btn="settings" role="tab"><b aria-hidden="true">◎</b><span data-i18n="navSettings">تنظیمات</span></button>
+      </nav>
+      <div class="aside-foot"><i aria-hidden="true"></i><span data-i18n="localWorkspace">فضای کاری محلی</span></div>
+    </aside>
+    <main class="content">
+      <p class="proto-strip" role="note">
+        <strong data-i18n="prototypeBadge">نسخه آزمایشی</strong> —
+        <span data-i18n="prototypeWarning">این نسخه آزمایشی است؛ اطلاعات فقط روی همین مرورگر ذخیره می‌شود.</span>
+      </p>
 
-  <main class="wrap">
+  
     <!-- ===== Landing / home ===== -->
     <section class="view is-active" id="view-home" aria-labelledby="homeTitle">
       <div class="landing-hero">
@@ -94,8 +94,12 @@
 
     <!-- ===== Patients ===== -->
     <section class="view" id="view-patients" aria-labelledby="patientsTitle">
-      <div class="section-head">
-        <h2 id="patientsTitle" data-i18n="navPatients">بیماران</h2>
+      <div class="view-intro">
+        <div>
+          <div class="eyebrow" data-i18n="introPatientsEyebrow">فضای کاری کلینیک</div>
+          <h2 id="patientsTitle" data-i18n="navPatients">بیماران</h2>
+          <p data-i18n="introPatientsBody">بیمارها، نوبت‌ها و پیگیری درمان را از یک فضای کاری ساده مدیریت کنید.</p>
+        </div>
         <button type="button" class="btn btn-primary" id="btnNewPatient"><span aria-hidden="true">＋</span> <span data-i18n="addPatient">افزودن بیمار</span></button>
       </div>
 
@@ -215,7 +219,7 @@
         </label>
         <span class="pill" id="patientCount"></span>
       </div>
-      <div id="patientList" class="list"></div>
+      <div id="patientList" class="list patient-grid"></div>
       <p id="noPatients" class="empty card" hidden>
         <strong data-i18n="noPatients">هنوز بیماری ثبت نشده است.</strong><br/>
         <span data-i18n="noPatientsHint">با «افزودن بیمار» اولین بیمار تستی را ثبت کنید.</span>
@@ -339,8 +343,12 @@
 
     <!-- ===== Daily schedule ===== -->
     <section class="view" id="view-daily" aria-labelledby="dailyTitle">
-      <div class="section-head">
-        <h2 id="dailyTitle" data-i18n="navDaily">برنامه پذیرش امروز</h2>
+      <div class="view-intro">
+        <div>
+          <div class="eyebrow" data-i18n="introDailyEyebrow">میز پذیرش</div>
+          <h2 id="dailyTitle" data-i18n="dailySchedule">برنامه پذیرش امروز</h2>
+          <p data-i18n="introDailyBody">نوبت‌های هر روز را به ترتیب ساعت ببینید.</p>
+        </div>
       </div>
       <div class="card">
         <div class="daily-controls">
@@ -364,8 +372,12 @@
 
     <!-- ===== Appointments ===== -->
     <section class="view" id="view-appointments" aria-labelledby="appointmentsTitle">
-      <div class="section-head">
-        <h2 id="appointmentsTitle" data-i18n="navAppointments">نوبت‌ها</h2>
+      <div class="view-intro">
+        <div>
+          <div class="eyebrow" data-i18n="introApptEyebrow">نوبت‌دهی</div>
+          <h2 id="appointmentsTitle" data-i18n="navAppointments">نوبت‌ها</h2>
+          <p data-i18n="introApptBody">نوبت جدید ثبت کنید یا نوبت‌های قبلی را ویرایش و لغو کنید.</p>
+        </div>
       </div>
 
       <form id="appointmentForm" class="card form-card" novalidate>
@@ -434,7 +446,13 @@
 
     <!-- ===== Assistant ===== -->
     <section class="view" id="view-assistant" aria-labelledby="assistantTitle">
-      <div class="section-head"><h2 id="assistantTitle" data-i18n="assistantTitle">دستیار جست‌وجوی بیمار</h2></div>
+      <div class="view-intro">
+        <div>
+          <div class="eyebrow" data-i18n="introAssistantEyebrow">دستیار کلینیک</div>
+          <h2 id="assistantTitle" data-i18n="assistantTitle">دستیار جست‌وجوی بیمار</h2>
+          <p data-i18n="introAssistantBody">پرونده‌ها را در همین مرورگر جست‌وجو کنید و پیش‌نویس یادآوری بسازید.</p>
+        </div>
+      </div>
       <div class="card">
         <p class="hint" data-i18n="assistantHint">در همین مرورگر و بدون ارسال اطلاعات به جایی، پرونده‌ها را جست‌وجو می‌کند و در صورت نیاز پیش‌نویس یادآوری می‌سازد. هیچ پیامی از اینجا ارسال نمی‌شود.</p>
         <div class="row-actions quick-row" id="assistantQuick"></div>
@@ -459,7 +477,13 @@
 
     <!-- ===== Templates ===== -->
     <section class="view" id="view-templates" aria-labelledby="templatesTitle">
-      <div class="section-head"><h2 id="templatesTitle" data-i18n="navTemplates">قالب‌های آماده</h2></div>
+      <div class="view-intro">
+        <div>
+          <div class="eyebrow" data-i18n="introTemplatesEyebrow">کتابخانه پیام‌ها</div>
+          <h2 id="templatesTitle" data-i18n="navTemplates">قالب‌های آماده</h2>
+          <p data-i18n="introTemplatesBody">متن‌های آماده و قابل ویرایش برای مراقبت، پیگیری و یادآوری بیمار.</p>
+        </div>
+      </div>
       <p class="hint card" data-i18n="templatesHint">متن‌های آماده‌ای که برای مراقبت پس از درمان، پیش از ویزیت و پیگیری بیمار به کار می‌روند؛ می‌توانید متن اختصاصی خودتان را هم اضافه کنید.</p>
       <div id="templateList" class="list"></div>
       <p id="noTemplates" class="empty card" data-i18n="noTemplates" hidden>قالبی ثبت نشده است.</p>
@@ -473,7 +497,13 @@
 
     <!-- ===== Settings ===== -->
     <section class="view" id="view-settings" aria-labelledby="settingsTitle">
-      <div class="section-head"><h2 id="settingsTitle" data-i18n="navSettings">تنظیمات</h2></div>
+      <div class="view-intro">
+        <div>
+          <div class="eyebrow" data-i18n="introSettingsEyebrow">تنظیمات فضای کاری</div>
+          <h2 id="settingsTitle" data-i18n="navSettings">تنظیمات</h2>
+          <p data-i18n="introSettingsBody">هویت کلینیک، زبان سامانه و تنظیمات محلی این مرورگر.</p>
+        </div>
+      </div>
       <form id="settingsForm" class="card form-card">
         <label>
           <span data-i18n="language">زبان رابط کاربری</span>
@@ -523,6 +553,7 @@
       </div>
     </section>
   </main>
+  </div>
 
   <footer class="wrap app-footer">
     <p data-i18n="footerPrototype">اینترمد — نمونه اولیه با ذخیره‌سازی محلی مرورگر؛ داده واقعی بیمار در آن وارد نکنید.</p>

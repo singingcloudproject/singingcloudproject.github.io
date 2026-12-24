@@ -130,13 +130,19 @@
     var box = $('patientList');
     box.innerHTML = list.map(function (p) {
       var next = Core.appointmentsForPatient(data.appointments, p.id).filter(function (a) { return a.dateISO >= Core.todayISO() && a.status !== 'cancelled'; })[0];
-      return '<article class="item"><div>' +
-        '<h3>' + esc(p.name) + ' <span class="pill bidi" dir="ltr">' + esc(p.code || '') + '</span></h3>' +
-        '<p><span class="bidi" dir="ltr">' + esc(p.phone || '') + '</span>' +
-        (p.birthDate ? ' · ' + esc(fmtDate(p.birthDate)) : '') + '</p>' +
-        ((p.procedures && p.procedures.length) || p.stage ? '<p class="meta">' + esc([].concat(p.procedures || [], p.stage ? [stageText(p.stage)] : []).join(' · ')) + '</p>' : '') +
-        (next ? '<p class="meta">📅 ' + esc(fmtDate(next.dateISO)) + ' · <span class="bidi" dir="ltr">' + esc(next.time) + '</span> · ' + esc(next.title || statusText(next.status)) + '</p>' : '') +
-        '</div><div class="row-actions">' +
+      var latestPhoto = (p.photos && p.photos.length) ? p.photos[p.photos.length - 1].dataUrl : '';
+      return '<article class="item patient-card">' +
+        '<div class="patient-top"><div class="thumb">' + (latestPhoto ? '<img class="thumb-img" alt="" src="' + esc(latestPhoto) + '">' : '<span aria-hidden="true">♙</span>') + '</div>' +
+        '<div><h3>' + esc(p.name) + '</h3><small class="bidi" dir="ltr">' + esc(p.code || '') + '</small></div></div>' +
+        '<div class="badges-row">' +
+        (p.procedures || []).map(function (x) { return '<span class="pill">' + esc(x) + '</span>'; }).join('') +
+        (p.stage ? '<span class="pill">' + esc(stageText(p.stage)) + '</span>' : '') +
+        '<span class="pill ' + ((p.consent && p.consent.given) ? 'pill-done' : 'pill-rose') + '">' + esc((p.consent && p.consent.given) ? t('consentGiven') : t('consentNotGiven')) + '</span></div>' +
+        '<p class="meta"><span class="bidi" dir="ltr">' + esc(p.phone || '') + '</span>' +
+        (p.birthDate ? ' · ' + esc(fmtDate(p.birthDate)) : '') +
+        (p.whatsapp ? ' · ' + esc(t('whatsappNumber')) + ': <span class="bidi" dir="ltr">' + esc(p.whatsapp) + '</span>' : '') + '</p>' +
+        (next ? '<p class="meta">📅 ' + esc(fmtDate(next.dateISO)) + ' · <span class="bidi" dir="ltr">' + esc(next.time || '—') + '</span> · ' + esc(next.title || statusText(next.status)) + '</p>' : '') +
+        '<div class="row-actions">' +
         '<button type="button" class="btn btn-primary" data-action="view-patient" data-id="' + esc(p.id) + '">' + esc(t('viewProfile')) + '</button>' +
         '<button type="button" class="btn" data-action="edit-patient" data-id="' + esc(p.id) + '">' + esc(t('edit')) + '</button>' +
         '</div></article>';
@@ -324,6 +330,8 @@
     $('statPatients').textContent = fmtNum(data.patients.length);
     $('statUpcoming').textContent = fmtNum(data.appointments.filter(function (a) { return a.dateISO >= today && a.status === 'planned'; }).length);
     if (data.settings.clinicName) document.title = data.settings.clinicName + ' · ' + t('appName');
+    var identityEl = $('identity');
+    if (identityEl) identityEl.textContent = [data.settings.clinicName || t('localWorkspace'), t('prototypeBadge')].filter(Boolean).join(' · ');
   }
 
   function renderHome() {

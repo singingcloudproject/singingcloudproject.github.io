@@ -142,6 +142,23 @@ test('Aurora-ported fields, filters, assistant, reminder and photo compare', () 
   assert.ok(fe.includes('3001') && fe.includes('8080'));
 });
 
+test('Aurora shell design (topbar, sidebar workspace, hero panels, bottom mobile nav)', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'css/styles.css'), 'utf8');
+  // Aurora layout landmarks, translated to INTERMED/RTL.
+  for (const token of ['class="topbar"', 'id="identity"', 'class="layout"', 'class="sidebar"', 'nav-title', 'aside-foot', 'class="content"', 'view-intro', 'patient-grid']) {
+    assert.ok(html.includes(token), `missing Aurora shell token: ${token}`);
+  }
+  assert.ok(!html.includes('app-header'), 'old invented teal header must be gone');
+  // Aurora palette/type/layout tokens from app/styles/shell.css.
+  for (const token of ['#FAF8F6', '#185f53', '#e2e9e3', '#e6f0eb', '#e9f3ed', 'Georgia', 'grid-template-columns: 216px', 'repeat(7, minmax(0, 1fr))', 'position: fixed', 'linear-gradient(115deg, #e5efe8']) {
+    assert.ok(css.includes(token), `missing Aurora CSS token: ${token}`);
+  }
+  // Aurora patient cards: latest-photo thumb + badges are rendered by app.js.
+  const appJs = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
+  assert.ok(appJs.includes('patient-card') && appJs.includes('thumb-img') && appJs.includes('badges-row'));
+});
+
 test('server serves health + Persian RTL index', async () => {
   const server = require('../server.js');
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));

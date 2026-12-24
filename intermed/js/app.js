@@ -1,0 +1,519 @@
+/* INTERMED UI — vanilla JS. Patients + daily reception schedule are the
+   centre of the product. No facial-simulation view exists in this build;
+   photos are clinical documentation records only. */
+(function () {
+  'use strict';
+  var Core = window.IntermedCore;
+  var I18n = window.IntermedI18n;
+  var Store = window.IntermedStore;
+  var t = function (k, v) { return I18n.t(k, v); };
+
+  var data = Store.load();
+  I18n.setLocale(data.settings.locale || 'fa');
+  var currentPatientId = null;
+  var editingPatientId = null;
+  var dailyDateISO = Core.todayISO();
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function locale() { return I18n.getLocale(); }
+  function fmtNum(n) {
+    try { return Number(n).toLocaleString(locale() === 'fa' ? 'fa-IR' : 'en-GB'); } catch (e) { return String(n); }
+  }
+  function fmtDate(iso) { return Core.formatDisplayDate(iso, locale()); }
+  function persist() { Store.save(data); }
+  function patientById(id) { return data.patients.filter(function (p) { return p.id === id; })[0] || null; }
+  function genderText(g) {
+    if (g === 'female') return t('genderFemale');
+    if (g === 'male') return t('genderMale');
+    if (g === 'other') return t('genderOther');
+    return t('genderUnset');
+  }
+  function statusText(s) {
+    if (s === 'done') return t('statusDone');
+    if (s === 'cancelled') return t('statusCancelled');
+    return t('statusPlanned');
+  }
+  function statusPill(s) {
+    var cls = s === 'done' ? 'pill pill-done' : (s === 'cancelled' ? 'pill pill-cancelled' : 'pill');
+    return '<span class="' + cls + '">' + esc(statusText(s)) + '</span>';
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.hidden = true; }, 3200);
+  }
+
+  function showView(name) {
+    var map = { patients: 'view-patients', profile: 'view-profile', daily: 'view-daily', appointments: 'view-appointments', templates: 'view-templates', settings: 'view-settings' };
+    Object.keys(map).forEach(function (k) { $(map[k]).classList.toggle('is-active', k === name); });
+    var navName = name === 'profile' ? 'patients' : name;
+    document.querySelectorAll('[data-view-btn]').forEach(function (b) {
+      b.classList.toggle('is-active', b.getAttribute('data-view-btn') === navName);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function setFieldError(scope, field, key, isApt) {
+    var sel = isApt ? '[data-error-for-apt="' + field + '"]' : '[data-error-for="' + field + '"]';
+    var el = (scope || document).querySelector(sel);
+    if (el) el.textContent = key ? t(key) : '';
+  }
+  function clearErrors(isApt) {
+    var sel = isApt ? '[data-error-for-apt]' : '[data-error-for]';
+    document.querySelectorAll(sel).forEach(function (el) { el.textContent = ''; });
+  }
+
+  /* ---------- Patients ---------- */
+  function openPatientForm(patient) {
+    var form = $('patientForm');
+    form.hidden = false;
+    editingPatientId = patient ? patient.id : null;
+    $('patientFormTitle').textContent = patient ? t('editPatient') : t('addPatient');
+    $('pName').value = patient ? patient.name || '' : '';
+    $('pPhone').value = patient ? patient.phone || '' : '';
+    $('pCode').value = patient ? patient.code || '' : Core.nextPatientCode(data.patients);
+    $('pGender').value = patient ? patient.gender || '' : '';
+    $('pBirthDate').value = patient ? patient.birthDate || '' : '';
+    $('pDoctor').value = patient ? patient.doctorOrClinic || '' : (data.settings.clinicName || '');
+    $('pInitialNote').value = '';
+    clearErrors(false);
+    updateBirthDisplay();
+    $('pName').focus();
+  }
+  function closePatientForm() { $('patientForm').hidden = true; editingPatientId = null; }
+
+  function updateBirthDisplay() {
+    var v = $('pBirthDate').value;
+    $('pBirthDateDisplay').textContent = v && Core.isISODate(v)
+      ? t('jalaliDisplay') + ': ' + fmtDate(v) + ' · ' + t('storedIso') + ': ' + v
+      : '';
+  }
+
+  function renderPatients() {
+    var q = $('patientSearch').value || '';
+    var list = Core.searchPatients(data.patients, q);
+    var box = $('patientList');
+    box.innerHTML = list.map(function (p) {
+      var next = Core.appointmentsForPatient(data.appointments, p.id).filter(function (a) { return a.dateISO >= Core.todayISO() && a.status !== 'cancelled'; })[0];
+      return '<article class="item"><div>' +
+        '<h3>' + esc(p.name) + ' <span class="pill bidi" dir="ltr">' + esc(p.code || '') + '</span></h3>' +
+        '<p><span class="bidi" dir="ltr">' + esc(p.phone || '') + '</span>' +
+        (p.birthDate ? ' · ' + esc(fmtDate(p.birthDate)) : '') + '</p>' +
+        (next ? '<p class="meta">📅 ' + esc(fmtDate(next.dateISO)) + ' · <span class="bidi" dir="ltr">' + esc(next.time) + '</span> · ' + esc(next.title || statusText(next.status)) + '</p>' : '') +
+        '</div><div class="row-actions">' +
+        '<button type="button" class="btn btn-primary" data-action="view-patient" data-id="' + esc(p.id) + '">' + esc(t('viewProfile')) + '</button>' +
+        '<button type="button" class="btn" data-action="edit-patient" data-id="' + esc(p.id) + '">' + esc(t('edit')) + '</button>' +
+        '</div></article>';
+    }).join('');
+    $('noPatients').hidden = list.length !== 0;
+  }
+
+  /* ---------- Appointments ---------- */
+  function appointmentHTML(a, showPatient) {
+    var p = patientById(a.patientId);
+    var pname = p ? p.name : '—';
+    return '<article class="item"><div>' +
+      '<h3><span class="bidi" dir="ltr">' + esc(a.time || '') + '</span> · ' + esc(a.title || statusText(a.status)) + '</h3>' +
+      '<p>' + (showPatient ? '<strong>' + esc(pname) + '</strong> · ' : '') + esc(fmtDate(a.dateISO)) +
+      ' <span class="bidi" dir="ltr">(' + esc(a.dateISO) + ')</span>' +
+      (a.doctor ? ' · ' + esc(a.doctor) : '') + '</p></div>' +
+      '<div class="row-actions">' + statusPill(a.status) +
+      '<button type="button" class="btn" data-action="edit-appt" data-id="' + esc(a.id) + '">' + esc(t('edit')) + '</button>' +
+      (a.status !== 'done' ? '<button type="button" class="btn" data-action="done-appt" data-id="' + esc(a.id) + '">' + esc(t('markDone')) + '</button>' : '') +
+      (a.status !== 'cancelled' ? '<button type="button" class="btn" data-action="cancel-appt" data-id="' + esc(a.id) + '">' + esc(t('cancelAppointment')) + '</button>' : '') +
+      '<button type="button" class="btn btn-danger" data-action="delete-appt" data-id="' + esc(a.id) + '">' + esc(t('delete')) + '</button>' +
+      (p ? '<button type="button" class="btn btn-ghost" data-action="view-patient" data-id="' + esc(p.id) + '">' + esc(t('viewProfile')) + '</button>' : '') +
+      '</div></article>';
+  }
+
+  function renderPatientSelect() {
+    var sel = $('aPatient');
+    var prev = sel.value;
+    sel.innerHTML = '<option value="">' + esc(t('selectPatient')) + '</option>' +
+      data.patients.map(function (p) {
+        return '<option value="' + esc(p.id) + '">' + esc(p.name) + ' (' + esc(p.code || '') + ')</option>';
+      }).join('');
+    if (prev && patientById(prev)) sel.value = prev;
+  }
+
+  function renderAppointments() {
+    renderPatientSelect();
+    var today = Core.todayISO();
+    var upcoming = Core.sortedAppointments(data.appointments.filter(function (a) { return a.dateISO >= today; }));
+    $('appointmentList').innerHTML = upcoming.map(function (a) { return appointmentHTML(a, true); }).join('');
+    $('noAppointments').hidden = upcoming.length !== 0;
+  }
+
+  function renderDaily() {
+    $('dailyDate').value = dailyDateISO;
+    $('dailyHeading').textContent = fmtDate(dailyDateISO) + '  ·  ' + dailyDateISO;
+    var list = Core.appointmentsOnDate(data.appointments, dailyDateISO);
+    $('dailyList').innerHTML = list.map(function (a) { return appointmentHTML(a, true); }).join('');
+    $('noDaily').hidden = list.length !== 0;
+  }
+
+  function resetAppointmentForm() {
+    $('aId').value = '';
+    $('appointmentFormTitle').textContent = t('newAppointment');
+    $('btnSaveAppointment').textContent = t('saveAppointment');
+    $('aDate').value = Core.todayISO();
+    $('aTime').value = '';
+    $('aTitle').value = '';
+    $('aDoctor').value = data.settings.clinicName || '';
+    $('aStatus').value = 'planned';
+    clearErrors(true);
+    updateAptDateDisplay();
+  }
+  function updateAptDateDisplay() {
+    var v = $('aDate').value;
+    $('aDateDisplay').textContent = v && Core.isISODate(v)
+      ? t('jalaliDisplay') + ': ' + fmtDate(v) : '';
+  }
+
+  /* ---------- Profile ---------- */
+  function allTemplates() {
+    return Store.BUILTIN_TEMPLATES.map(function (b) { return Store.templateText(b, locale()); })
+      .concat(data.templates.map(function (c) { return { title: c.title, body: c.body, id: c.id, custom: true }; }));
+  }
+  function renderTemplates() {
+    var list = allTemplates();
+    $('templateList').innerHTML = list.map(function (tpl, i) {
+      var builtin = i < Store.BUILTIN_TEMPLATES.length;
+      return '<article class="item"><div><h3>' + esc(tpl.title) + (builtin ? ' <span class="pill">' + esc(t('builtin')) + '</span>' : '') + '</h3>' +
+        '<p>' + esc(tpl.body) + '</p></div></article>';
+    }).join('');
+    $('noTemplates').hidden = list.length !== 0;
+    var pick = $('templateQuickPick');
+    pick.innerHTML = '<option value="">' + esc(t('selectTemplate')) + '</option>' +
+      list.map(function (tpl, i) { return '<option value="' + i + '">' + esc(tpl.title) + '</option>'; }).join('');
+  }
+
+  function renderProfile() {
+    var p = patientById(currentPatientId);
+    if (!p) return;
+    $('profileName').textContent = p.name;
+    $('profileMeta').innerHTML =
+      '<div><dt>' + esc(t('patientCode')) + '</dt><dd class="bidi" dir="ltr">' + esc(p.code || '—') + '</dd></div>' +
+      '<div><dt>' + esc(t('patientPhone')) + '</dt><dd class="bidi" dir="ltr">' + esc(p.phone || '—') + '</dd></div>' +
+      '<div><dt>' + esc(t('birthDate')) + '</dt><dd>' + (p.birthDate ? esc(fmtDate(p.birthDate)) + ' <span class="bidi" dir="ltr">(' + esc(p.birthDate) + ')</span>' : '—') + '</dd></div>' +
+      '<div><dt>' + esc(t('gender')) + '</dt><dd>' + esc(genderText(p.gender)) + '</dd></div>' +
+      '<div><dt>' + esc(t('doctorOrClinic')) + '</dt><dd>' + esc(p.doctorOrClinic || '—') + '</dd></div>';
+    var appts = Core.appointmentsForPatient(data.appointments, p.id);
+    $('profileAppointments').innerHTML = appts.map(function (a) { return appointmentHTML(a, false); }).join('');
+    $('noProfileAppointments').hidden = appts.length !== 0;
+
+    var notes = (p.notes || []).slice().reverse();
+    $('notesList').innerHTML = notes.map(function (n) {
+      return '<article class="item"><div><p>' + esc(n.text) + '</p><p class="meta">' + esc(fmtDate(n.createdAt)) + '</p></div></article>';
+    }).join('');
+    $('noNotes').hidden = notes.length !== 0;
+
+    $('consentStatus').innerHTML = p.consent && p.consent.given
+      ? '✅ <strong>' + esc(t('consentGiven')) + '</strong> · ' + esc(fmtDate(p.consent.dateISO)) +
+        (p.consent.note ? ' — ' + esc(p.consent.note) : '')
+      : '⚠️ ' + esc(t('consentNotGiven'));
+    $('consentGiven').checked = !!(p.consent && p.consent.given);
+    $('consentDate').value = (p.consent && p.consent.dateISO) || Core.todayISO();
+    $('consentNote').value = (p.consent && p.consent.note) || '';
+
+    var photos = p.photos || [];
+    $('photoList').innerHTML = photos.map(function (ph) {
+      return '<figure class="photo-card"><img alt="' + esc(ph.caption || '') + '" src="' + esc(ph.dataUrl || '') + '">' +
+        '<figcaption class="photo-cap">' + esc(ph.caption || ph.name || '') + '<br>' +
+        '<button type="button" class="btn btn-danger" data-action="remove-photo" data-id="' + esc(ph.id) + '">' + esc(t('removePhoto')) + '</button></figcaption></figure>';
+    }).join('');
+    $('noPhotos').hidden = photos.length !== 0;
+  }
+
+  function renderStats() {
+    var today = Core.todayISO();
+    $('statToday').textContent = fmtNum(Core.appointmentsOnDate(data.appointments, today).length);
+    $('statPatients').textContent = fmtNum(data.patients.length);
+    $('statUpcoming').textContent = fmtNum(data.appointments.filter(function (a) { return a.dateISO >= today && a.status === 'planned'; }).length);
+    if (data.settings.clinicName) document.title = data.settings.clinicName + ' · ' + t('appName');
+  }
+
+  function renderAll() {
+    renderStats();
+    renderPatients();
+    renderAppointments();
+    renderDaily();
+    renderTemplates();
+    if (currentPatientId && patientById(currentPatientId)) renderProfile();
+  }
+
+  function openProfile(id) {
+    currentPatientId = id;
+    renderProfile();
+    showView('profile');
+  }
+
+  /* ---------- Events ---------- */
+  document.querySelectorAll('[data-view-btn]').forEach(function (b) {
+    b.addEventListener('click', function () { showView(b.getAttribute('data-view-btn')); });
+  });
+
+  $('btnNewPatient').addEventListener('click', function () { openPatientForm(null); });
+  $('btnCancelPatient').addEventListener('click', closePatientForm);
+  $('pBirthDate').addEventListener('change', updateBirthDisplay);
+  $('pBirthDate').addEventListener('input', updateBirthDisplay);
+  $('patientSearch').addEventListener('input', renderPatients);
+
+  $('patientForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    clearErrors(false);
+    var input = {
+      name: $('pName').value.trim(),
+      phone: $('pPhone').value,
+      birthDate: $('pBirthDate').value || ''
+    };
+    var errors = Core.validatePatientInput(input);
+    Object.keys(errors).forEach(function (k) { setFieldError(document, k, errors[k], false); });
+    if (Object.keys(errors).length) return;
+    var phone = Core.normalizePhone(input.phone);
+    var code = $('pCode').value.trim() || Core.nextPatientCode(data.patients);
+    if (editingPatientId) {
+      var p = patientById(editingPatientId);
+      p.name = input.name; p.phone = phone; p.code = code;
+      p.gender = $('pGender').value; p.birthDate = input.birthDate; p.doctorOrClinic = $('pDoctor').value.trim();
+      currentPatientId = p.id;
+    } else {
+      var np = {
+        id: Core.makeId('pat'), name: input.name, phone: phone, code: code,
+        gender: $('pGender').value, birthDate: input.birthDate, doctorOrClinic: $('pDoctor').value.trim(),
+        notes: [], consent: null, photos: []
+      };
+      var noteText = $('pInitialNote').value.trim();
+      if (noteText) np.notes.push({ id: Core.makeId('note'), createdAt: Core.todayISO(), text: noteText });
+      data.patients.push(np);
+      currentPatientId = np.id;
+    }
+    persist();
+    closePatientForm();
+    renderAll();
+    toast(t('patientSaved'));
+    if (currentPatientId) openProfile(currentPatientId);
+  });
+
+  $('btnBackToPatients').addEventListener('click', function () { renderPatients(); showView('patients'); });
+  $('btnEditPatient').addEventListener('click', function () {
+    var p = patientById(currentPatientId); if (!p) return;
+    showView('patients'); openPatientForm(p);
+  });
+  $('btnDeletePatient').addEventListener('click', function () {
+    var p = patientById(currentPatientId); if (!p) return;
+    if (!window.confirm(t('confirmDeletePatient'))) return;
+    data.patients = data.patients.filter(function (x) { return x.id !== p.id; });
+    data.appointments = data.appointments.filter(function (a) { return a.patientId !== p.id; });
+    currentPatientId = null;
+    persist(); renderAll(); showView('patients'); toast(t('patientSaved'));
+  });
+  $('btnBookForPatient').addEventListener('click', function () {
+    showView('appointments');
+    resetAppointmentForm();
+    $('aPatient').value = currentPatientId || '';
+    var p = patientById(currentPatientId);
+    if (p && p.doctorOrClinic) $('aDoctor').value = p.doctorOrClinic;
+    $('aPatient').focus();
+  });
+
+  $('templateQuickPick').addEventListener('change', function () {
+    var v = this.value;
+    if (v === '') return;
+    var tpl = allTemplates()[Number(v)];
+    if (!tpl) return;
+    var ta = $('noteText');
+    ta.value = (ta.value.trim() ? ta.value.trim() + '\n\n' : '') + tpl.title + '\n' + tpl.body;
+    ta.focus();
+  });
+
+  $('btnAddNote').addEventListener('click', function () {
+    var p = patientById(currentPatientId); if (!p) return;
+    var text = $('noteText').value.trim();
+    if (!text) { $('noteText').focus(); return; }
+    p.notes = p.notes || [];
+    p.notes.push({ id: Core.makeId('note'), createdAt: Core.todayISO(), text: text });
+    $('noteText').value = '';
+    persist(); renderProfile(); toast(t('noteSaved'));
+  });
+
+  $('btnRecordConsent').addEventListener('click', function () {
+    var p = patientById(currentPatientId); if (!p) return;
+    if (!$('consentGiven').checked) { toast(t('consentConfirm')); $('consentGiven').focus(); return; }
+    var d = $('consentDate').value || Core.todayISO();
+    if (!Core.isISODate(d)) { toast(t('dateInvalid')); return; }
+    p.consent = { given: true, dateISO: d, note: $('consentNote').value.trim() };
+    persist(); renderProfile(); toast(t('consentSaved'));
+  });
+
+  $('btnAddPhoto').addEventListener('click', function () {
+    var p = patientById(currentPatientId); if (!p) return;
+    var file = $('photoFile').files && $('photoFile').files[0];
+    if (!file) { $('photoFile').focus(); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        // Downscale before local storage so a single photo cannot blow the quota.
+        var max = 900;
+        var scale = Math.min(1, max / Math.max(img.width, img.height));
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        p.photos = p.photos || [];
+        p.photos.push({
+          id: Core.makeId('photo'), name: file.name, caption: $('photoCaption').value.trim(),
+          dataUrl: canvas.toDataURL('image/jpeg', 0.82), createdAt: Core.todayISO()
+        });
+        $('photoCaption').value = ''; $('photoFile').value = '';
+        persist(); renderProfile(); toast(t('photoSaved'));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  /* Appointment form */
+  $('aDate').addEventListener('change', updateAptDateDisplay);
+  $('aDate').addEventListener('input', updateAptDateDisplay);
+  $('btnCancelAppointmentEdit').addEventListener('click', function () { resetAppointmentForm(); renderPatientSelect(); });
+  $('appointmentForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    clearErrors(true);
+    var input = { patientId: $('aPatient').value, dateISO: $('aDate').value, time: $('aTime').value };
+    var errors = Core.validateAppointmentInput(input);
+    if (!input.dateISO) errors.dateISO = 'dateRequired';
+    Object.keys(errors).forEach(function (k) { setFieldError(document, k, errors[k], true); });
+    if (Object.keys(errors).length) return;
+    var id = $('aId').value;
+    var payload = {
+      patientId: input.patientId, dateISO: input.dateISO, time: input.time,
+      title: $('aTitle').value.trim(), doctor: $('aDoctor').value.trim(), status: $('aStatus').value
+    };
+    if (id) {
+      var existing = data.appointments.filter(function (a) { return a.id === id; })[0];
+      if (existing) Object.assign(existing, payload);
+    } else {
+      payload.id = Core.makeId('appt');
+      data.appointments.push(payload);
+    }
+    dailyDateISO = payload.dateISO;
+    persist();
+    resetAppointmentForm();
+    renderAll();
+    toast(t('appointmentSaved'));
+  });
+
+  function startEditAppointment(id) {
+    var a = data.appointments.filter(function (x) { return x.id === id; })[0];
+    if (!a) return;
+    showView('appointments');
+    renderPatientSelect();
+    $('aId').value = a.id;
+    $('aPatient').value = a.patientId;
+    $('aDate').value = a.dateISO;
+    $('aTime').value = a.time;
+    $('aTitle').value = a.title || '';
+    $('aDoctor').value = a.doctor || '';
+    $('aStatus').value = a.status || 'planned';
+    $('appointmentFormTitle').textContent = t('editAppointment');
+    updateAptDateDisplay();
+    $('aTitle').focus();
+  }
+
+  /* Daily controls */
+  $('dailyDate').addEventListener('change', function () {
+    if (Core.isISODate(this.value)) { dailyDateISO = this.value; renderDaily(); }
+  });
+  $('btnToday').addEventListener('click', function () { dailyDateISO = Core.todayISO(); renderDaily(); });
+  $('btnPrevDay').addEventListener('click', function () { dailyDateISO = Core.addDaysISO(dailyDateISO, -1); renderDaily(); });
+  $('btnNextDay').addEventListener('click', function () { dailyDateISO = Core.addDaysISO(dailyDateISO, 1); renderDaily(); });
+
+  /* Delegated actions for patient/appointment/photo buttons in rendered lists */
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('[data-action]') : null;
+    if (!btn) return;
+    var action = btn.getAttribute('data-action');
+    var id = btn.getAttribute('data-id');
+    if (action === 'view-patient') { openProfile(id); return; }
+    if (action === 'edit-patient') { var p = patientById(id); if (p) { openPatientForm(p); $('patientForm').scrollIntoView({ behavior: 'smooth' }); } return; }
+    if (action === 'edit-appt') { startEditAppointment(id); return; }
+    if (action === 'remove-photo') {
+      var pat = patientById(currentPatientId); if (!pat) return;
+      pat.photos = (pat.photos || []).filter(function (ph) { return ph.id !== id; });
+      persist(); renderProfile(); return;
+    }
+    var a = data.appointments.filter(function (x) { return x.id === id; })[0];
+    if (!a) return;
+    if (action === 'done-appt') a.status = 'done';
+    else if (action === 'cancel-appt') { a.status = 'cancelled'; toast(t('appointmentCancelledMsg')); }
+    else if (action === 'delete-appt') {
+      if (!window.confirm(t('deleteAppointment') + '?')) return;
+      data.appointments = data.appointments.filter(function (x) { return x.id !== id; });
+      persist(); renderAll(); toast(t('appointmentDeletedMsg')); return;
+    } else return;
+    persist(); renderAll();
+  });
+
+  /* Templates */
+  $('templateForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var title = $('tplTitle').value.trim();
+    var body = $('tplBody').value.trim();
+    if (!title || !body) return;
+    data.templates.push({ id: Core.makeId('tpl'), title: title, body: body });
+    $('tplTitle').value = ''; $('tplBody').value = '';
+    persist(); renderTemplates(); toast(t('templateSaved'));
+  });
+
+  /* Settings */
+  $('sLocale').value = locale();
+  $('sClinic').value = data.settings.clinicName || '';
+  $('sPlan').value = data.settings.plan || 'none';
+  $('settingsForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    data.settings.locale = $('sLocale').value;
+    data.settings.clinicName = $('sClinic').value.trim();
+    data.settings.plan = $('sPlan').value;
+    persist();
+    I18n.setLocale(data.settings.locale);
+    I18n.applyTranslations(document);
+    resetAppointmentForm();
+    renderAll();
+    toast(t('settingsSaved'));
+  });
+
+  $('btnSeed').addEventListener('click', function () {
+    data = Store.seedTestData(data);
+    persist();
+    dailyDateISO = Core.todayISO();
+    renderAll();
+    toast(t('testDataLoaded'));
+  });
+  $('btnClear').addEventListener('click', function () {
+    if (!window.confirm(t('clearConfirm'))) return;
+    data = Store.clear();
+    currentPatientId = null;
+    I18n.setLocale('fa');
+    I18n.applyTranslations(document);
+    closePatientForm(); resetAppointmentForm();
+    $('sLocale').value = 'fa'; $('sClinic').value = ''; $('sPlan').value = 'none';
+    renderAll();
+    toast(t('dataCleared'));
+  });
+
+  /* Init */
+  I18n.applyTranslations(document);
+  resetAppointmentForm();
+  renderAll();
+})();

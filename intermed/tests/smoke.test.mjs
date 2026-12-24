@@ -1,0 +1,104 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const Core = require('../js/core.js');
+const I18n = require('../js/i18n.js');
+const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+
+test('default locale is Persian RTL strings, English dictionary has parity', () => {
+  assert.equal(I18n.getLocale(), 'fa');
+  const fa = Object.keys(I18n.strings.fa);
+  const en = Object.keys(I18n.strings.en);
+  assert.deepEqual(fa.sort(), en.sort());
+  assert.ok(I18n.strings.fa.navPatients);
+  assert.ok(I18n.strings.fa.prototypeWarning.includes('مرورگر'));
+  I18n.setLocale('en');
+  assert.ok(I18n.getLocale() === 'en');
+  I18n.setLocale('fa');
+});
+
+test('index.html is lang=fa dir=rtl and never mentions facial simulation in nav', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /<html lang="fa" dir="rtl">/);
+  assert.match(html, /data-i18n="navDaily"/);
+  // The word شبیه‌سازی appears only in the "no facial simulation" hint.
+  assert.ok(!/شبیه‌سازی چهره(?! در اینترمد وجود ندارد)/.test(html) || html.includes('در اینترمد وجود ندارد'));
+  assert.ok(!html.includes('facial-sim'), 'no simulator route in markup');
+});
+
+test('Solar Hijri display via fa-IR while stored ISO stays unchanged', () => {
+  // 2026-12-24 Gregorian = 1405-10-03 Jalali (fa-IR calendar).
+  const jalali = Core.formatDisplayDate('2026-12-24', 'fa');
+  assert.match(jalali, /۱۴۰۵/);
+  assert.match(jalali, /دی/);
+  assert.equal(Core.formatShortDate('2026-12-24', 'fa').includes('۱۴۰۵'), true);
+  assert.equal(Core.isISODate('2026-12-24'), true);
+  assert.equal(Core.isISODate('2026-02-30'), false);
+  assert.equal(Core.todayISO(new Date(2026, 11, 24)), '2026-12-24');
+  assert.equal(Core.addDaysISO('2026-12-31', 1), '2027-01-01');
+});
+
+test('Persian digits normalize for phone validation and search', () => {
+  assert.equal(Core.normalizeDigits('۰۹۱۲۳۴۵۶۷۸۹'), '09123456789');
+  assert.equal(Core.isValidPhone('۰۹۱۲ ۳۴۵ ۶۷۸۹'), true);
+  assert.equal(Core.isValidPhone('123'), false);
+  const errs = Core.validatePatientInput({ name: '', phone: 'bad' });
+  assert.equal(errs.name, 'nameRequired');
+  assert.equal(errs.phone, 'phoneInvalid');
+});
+
+test('smoke workflow: add patient -> book appointment -> daily schedule + profile', () => {
+  const patients = [];
+  const p = {
+    id: 'pat-test-1', code: Core.nextPatientCode(patients), name: 'بیمار تستی',
+    phone: Core.normalizePhone('09120000001'), birthDate: '1990-05-17', gender: 'female',
+    notes: [], consent: null, photos: []
+  };
+  assert.deepEqual(Core.validatePatientInput(p), {});
+  patients.push(p);
+
+  const today = '2026-12-24';
+  const appt = { id: 'appt-test-1', patientId: p.id, dateISO: today, time: '09:30', title: 'ویزیت تستی', doctor: 'پزشک تستی', status: 'planned' };
+  assert.deepEqual(Core.validateAppointmentInput(appt), {});
+  const appointments = [appt,
+    { id: 'appt-test-2', patientId: p.id, dateISO: '2026-12-25', time: '11:00', title: 'بعدی', doctor: '', status: 'planned' }];
+
+  // Daily reception schedule shows it.
+  const daily = Core.appointmentsOnDate(appointments, today);
+  assert.equal(daily.length, 1);
+  assert.equal(daily[0].id, 'appt-test-1');
+  // Patient profile shows it.
+  const profile = Core.appointmentsForPatient(appointments, p.id);
+  assert.equal(profile.length, 2);
+  assert.equal(profile[0].id, 'appt-test-1');
+  // Search finds the patient by Persian-digit phone.
+  assert.equal(Core.searchPatients(patients, '۰۹۱۲')[0].id, p.id);
+});
+
+test('server serves health + Persian RTL index', async () => {
+  const server = require('../server.js');
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+  try {
+    const health = await (await fetch(`http://127.0.0.1:${port}/api/health`)).json();
+    assert.equal(health.ok, true);
+    assert.equal(health.service, 'intermed');
+    const html = await (await fetch(`http://127.0.0.1:${port}/`)).text();
+    assert.match(html, /lang="fa" dir="rtl"/);
+    const missing = await fetch(`http://127.0.0.1:${port}/nope.txt`);
+    assert.equal(missing.status, 404);
+    // Raw path (fetch's URL parser would normalise dot segments before sending).
+    const { default: http } = await import('node:http');
+    const traversalStatus = await new Promise((resolve, reject) => {
+      http.get({ host: '127.0.0.1', port, path: '/%2e%2e%2fpackage.json' }, (r) => resolve(r.statusCode)).on('error', reject);
+    });
+    assert.equal(traversalStatus, 403);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});

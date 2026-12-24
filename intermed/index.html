@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="اینترمد — سامانه فارسی مدیریت بیماران و نوبت‌های کلینیک (نمونه اولیه)" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>اینترمد · INTERMED</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="wrap header-row">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">IM</div>
+        <div>
+          <h1><span data-i18n="appName">اینترمد</span> <span class="brand-latin bidi" dir="ltr">INTERMED</span></h1>
+          <p data-i18n="appTagline">مدیریت بیماران و نوبت‌های کلینیک</p>
+        </div>
+      </div>
+      <span class="badge badge-warn" data-i18n="prototypeBadge">نسخه نمونه اولیه</span>
+    </div>
+    <p class="wrap prototype-note" role="note">
+      <strong data-i18n="prototypeBadge">نسخه نمونه اولیه</strong> —
+      <span data-i18n="prototypeWarning">داده‌ها فقط در مرورگر شما ذخیره می‌شوند؛ این نسخه احراز هویت امن، سوابق مشترک یا پرداخت واقعی نیست. فقط از داده تستی استفاده کنید.</span>
+    </p>
+    <nav class="main-nav" aria-label="INTERMED">
+      <div class="wrap nav-row" role="tablist">
+        <button type="button" class="nav-btn is-active" data-view-btn="patients" role="tab"><span aria-hidden="true">👥</span> <span data-i18n="navPatients">بیماران</span></button>
+        <button type="button" class="nav-btn" data-view-btn="daily" role="tab"><span aria-hidden="true">🗓️</span> <span data-i18n="navDaily">برنامه پذیرش روزانه</span></button>
+        <button type="button" class="nav-btn" data-view-btn="appointments" role="tab"><span aria-hidden="true">📅</span> <span data-i18n="navAppointments">نوبت‌ها</span></button>
+        <button type="button" class="nav-btn" data-view-btn="templates" role="tab"><span aria-hidden="true">📝</span> <span data-i18n="navTemplates">قالب‌های مراقبت</span></button>
+        <button type="button" class="nav-btn" data-view-btn="settings" role="tab"><span aria-hidden="true">⚙️</span> <span data-i18n="navSettings">تنظیمات</span></button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <!-- ===== Dashboard summary ===== -->
+    <section class="hero card">
+      <h2 data-i18n="welcomeTitle">بیماران و نوبت‌های امروز، در یک نگاه</h2>
+      <p data-i18n="welcomeBody">این سامانه برای پزشکان مستقل، دندان‌پزشکان و کلینیک‌های چندپزشک ساخته شده است. ثبت بیمار، پروفایل بیمار و برنامه روزانه پذیرش در مرکز آن قرار دارد.</p>
+      <div class="stats">
+        <div class="stat"><strong id="statToday">۰</strong><span data-i18n="todayAppointments">نوبت‌های امروز</span></div>
+        <div class="stat"><strong id="statPatients">۰</strong><span data-i18n="totalPatients">تعداد بیماران</span></div>
+        <div class="stat"><strong id="statUpcoming">۰</strong><span data-i18n="upcomingAppointments">نوبت‌های آینده</span></div>
+      </div>
+    </section>
+
+    <!-- ===== Patients ===== -->
+    <section class="view is-active" id="view-patients" aria-labelledby="patientsTitle">
+      <div class="section-head">
+        <h2 id="patientsTitle" data-i18n="navPatients">بیماران</h2>
+        <button type="button" class="btn btn-primary" id="btnNewPatient"><span aria-hidden="true">＋</span> <span data-i18n="addPatient">افزودن بیمار</span></button>
+      </div>
+
+      <form id="patientForm" class="card form-card" novalidate hidden>
+        <h3 id="patientFormTitle" data-i18n="addPatient">افزودن بیمار</h3>
+        <div class="grid2">
+          <label>
+            <span data-i18n="patientName">نام و نام خانوادگی</span> *
+            <input id="pName" type="text" autocomplete="name" />
+            <small class="field-error" data-error-for="name"></small>
+          </label>
+          <label>
+            <span data-i18n="patientPhone">شماره تلفن همراه</span> *
+            <input id="pPhone" type="tel" inputmode="tel" dir="ltr" class="bidi-input" data-i18n-placeholder="phoneExample" placeholder="مثال: ۰۹۱۲۳۴۵۶۷۸۹" />
+            <small data-i18n="phoneExample">مثال: ۰۹۱۲۳۴۵۶۷۸۹</small>
+            <small class="field-error" data-error-for="phone"></small>
+          </label>
+          <label>
+            <span data-i18n="patientCode">کد بیمار</span>
+            <input id="pCode" type="text" dir="ltr" class="bidi-input" />
+          </label>
+          <label>
+            <span data-i18n="gender">جنسیت</span>
+            <select id="pGender">
+              <option value="" data-i18n="genderUnset">—</option>
+              <option value="female" data-i18n="genderFemale">زن</option>
+              <option value="male" data-i18n="genderMale">مرد</option>
+              <option value="other" data-i18n="genderOther">سایر</option>
+            </select>
+          </label>
+          <label>
+            <span data-i18n="birthDate">تاریخ تولد</span>
+            <input id="pBirthDate" type="date" dir="ltr" />
+            <small data-i18n="gregorianInputHint">ورودی تاریخ میلادی است؛ نمایش به صورت شمسی انجام می‌شود.</small>
+            <small class="date-display" id="pBirthDateDisplay"></small>
+            <small class="field-error" data-error-for="birthDate"></small>
+          </label>
+          <label>
+            <span data-i18n="doctorOrClinic">پزشک / کلینیک</span>
+            <input id="pDoctor" type="text" />
+          </label>
+        </div>
+        <label>
+          <span data-i18n="patientNotesField">یادداشت اولیه</span>
+          <textarea id="pInitialNote" rows="2"></textarea>
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" data-i18n="savePatient">ذخیره بیمار</button>
+          <button type="button" class="btn" id="btnCancelPatient" data-i18n="cancel">انصراف</button>
+        </div>
+      </form>
+
+      <label class="search-row card">
+        <span class="sr-only" data-i18n="navPatients">بیماران</span>
+        <input id="patientSearch" type="search" data-i18n-placeholder="searchPatientsPlaceholder" placeholder="جست‌وجو با نام، شماره تلفن یا کد بیمار…" />
+      </label>
+      <div id="patientList" class="list"></div>
+      <p id="noPatients" class="empty card" hidden>
+        <strong data-i18n="noPatients">هنوز بیماری ثبت نشده است.</strong><br/>
+        <span data-i18n="noPatientsHint">با «افزودن بیمار» اولین بیمار تستی را ثبت کنید.</span>
+      </p>
+    </section>
+
+    <!-- ===== Patient profile ===== -->
+    <section class="view" id="view-profile" aria-labelledby="profileTitle">
+      <button type="button" class="btn btn-ghost" id="btnBackToPatients">← <span data-i18n="back">بازگشت</span></button>
+      <div class="card">
+        <div class="section-head">
+          <h2 id="profileTitle"><span data-i18n="profile">پروفایل بیمار</span>: <span id="profileName"></span></h2>
+          <div class="row-actions">
+            <button type="button" class="btn btn-primary" id="btnBookForPatient" data-i18n="bookAppointment">ثبت نوبت</button>
+            <button type="button" class="btn" id="btnEditPatient" data-i18n="edit">ویرایش</button>
+            <button type="button" class="btn btn-danger" id="btnDeletePatient" data-i18n="delete">حذف</button>
+          </div>
+        </div>
+        <dl class="profile-meta" id="profileMeta"></dl>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="patientAppointments">نوبت‌های این بیمار</h3>
+        <div id="profileAppointments" class="list"></div>
+        <p id="noProfileAppointments" class="empty" data-i18n="noAppointmentsForPatient" hidden>برای این بیمار نوبتی ثبت نشده است.</p>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="notes">یادداشت‌ها</h3>
+        <label>
+          <span data-i18n="applyTemplate">درج قالب مراقبت در یادداشت</span>
+          <select id="templateQuickPick"></select>
+        </label>
+        <label>
+          <span class="sr-only" data-i18n="addNote">افزودن یادداشت</span>
+          <textarea id="noteText" rows="3" data-i18n-placeholder="notePlaceholder" placeholder="یادداشت بالینی یا پیگیری…"></textarea>
+        </label>
+        <button type="button" class="btn btn-primary" id="btnAddNote" data-i18n="addNote">افزودن یادداشت</button>
+        <div id="notesList" class="list" style="margin-top:12px"></div>
+        <p id="noNotes" class="empty" data-i18n="noNotes" hidden>یادداشتی ثبت نشده است.</p>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="consent">رضایت‌نامه</h3>
+        <p id="consentStatus"></p>
+        <label class="check-row">
+          <input type="checkbox" id="consentGiven" />
+          <span data-i18n="consentConfirm">رضایت آگاهانه بیمار ثبت شد (نمونه اولیه — امضای حقوقی نیست)</span>
+        </label>
+        <label>
+          <span data-i18n="appointmentDate">تاریخ نوبت</span>
+          <input type="date" id="consentDate" dir="ltr" />
+          <small data-i18n="gregorianInputHint">ورودی تاریخ میلادی است؛ نمایش به صورت شمسی انجام می‌شود.</small>
+        </label>
+        <label>
+          <span class="sr-only" data-i18n="consentNotePlaceholder">توضیح رضایت (اختیاری)…</span>
+          <input type="text" id="consentNote" data-i18n-placeholder="consentNotePlaceholder" placeholder="توضیح رضایت (اختیاری)…" />
+        </label>
+        <button type="button" class="btn btn-primary" id="btnRecordConsent" data-i18n="recordConsent">ثبت رضایت</button>
+        <p class="hint" data-i18n="consentPrototypeNote">ثبت رضایت در این نسخه محلی و نمایشی است و جایگزین امضای رسمی نیست.</p>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="photos">اسناد تصویری</h3>
+        <p class="hint" data-i18n="photosHint">عکس‌ها برای مستندسازی بالینی ذخیره می‌شوند. شبیه‌سازی چهره در اینترمد وجود ندارد.</p>
+        <div class="grid2">
+          <label>
+            <span data-i18n="photoCaption">عنوان عکس</span>
+            <input type="text" id="photoCaption" />
+          </label>
+          <label>
+            <span data-i18n="choosePhoto">انتخاب عکس</span>
+            <input type="file" id="photoFile" accept="image/*" />
+          </label>
+        </div>
+        <button type="button" class="btn btn-primary" id="btnAddPhoto" data-i18n="addPhoto">افزودن عکس</button>
+        <div id="photoList" class="photo-grid"></div>
+        <p id="noPhotos" class="empty" data-i18n="noPhotos" hidden>عکسی برای این بیمار ثبت نشده است.</p>
+      </div>
+    </section>
+
+    <!-- ===== Daily schedule ===== -->
+    <section class="view" id="view-daily" aria-labelledby="dailyTitle">
+      <div class="section-head">
+        <h2 id="dailyTitle" data-i18n="navDaily">برنامه پذیرش روزانه</h2>
+      </div>
+      <div class="card">
+        <div class="daily-controls">
+          <label>
+            <span data-i18n="pickDay">روز مورد نظر</span>
+            <input type="date" id="dailyDate" dir="ltr" />
+            <small data-i18n="gregorianInputHint">ورودی تاریخ میلادی است؛ نمایش به صورت شمسی انجام می‌شود.</small>
+          </label>
+          <div class="row-actions">
+            <button type="button" class="btn" id="btnPrevDay" data-i18n="previousDay">روز قبل</button>
+            <button type="button" class="btn btn-primary" id="btnToday" data-i18n="today">امروز</button>
+            <button type="button" class="btn" id="btnNextDay" data-i18n="nextDay">روز بعد</button>
+          </div>
+        </div>
+        <p class="daily-heading" id="dailyHeading"></p>
+        <div id="dailyList" class="list"></div>
+        <p id="noDaily" class="empty" data-i18n="noAppointmentsThatDay" hidden>برای این روز نوبتی ثبت نشده است.</p>
+      </div>
+    </section>
+
+    <!-- ===== Appointments ===== -->
+    <section class="view" id="view-appointments" aria-labelledby="appointmentsTitle">
+      <div class="section-head">
+        <h2 id="appointmentsTitle" data-i18n="navAppointments">نوبت‌ها</h2>
+      </div>
+
+      <form id="appointmentForm" class="card form-card" novalidate>
+        <h3 id="appointmentFormTitle" data-i18n="newAppointment">ثبت نوبت جدید</h3>
+        <input type="hidden" id="aId" />
+        <div class="grid2">
+          <label>
+            <span data-i18n="appointmentPatient">بیمار</span> *
+            <select id="aPatient"></select>
+            <small class="field-error" data-error-for-apt="patientId"></small>
+          </label>
+          <label>
+            <span data-i18n="appointmentDoctor">پزشک</span>
+            <input id="aDoctor" type="text" />
+          </label>
+          <label>
+            <span data-i18n="appointmentDate">تاریخ نوبت</span> *
+            <input id="aDate" type="date" dir="ltr" />
+            <small data-i18n="gregorianInputHint">ورودی تاریخ میلادی است؛ نمایش به صورت شمسی انجام می‌شود.</small>
+            <small class="date-display" id="aDateDisplay"></small>
+            <small class="field-error" data-error-for-apt="dateISO"></small>
+          </label>
+          <label>
+            <span data-i18n="appointmentTime">ساعت</span> *
+            <input id="aTime" type="time" dir="ltr" />
+            <small class="field-error" data-error-for-apt="time"></small>
+          </label>
+          <label>
+            <span data-i18n="appointmentStatus">وضعیت</span>
+            <select id="aStatus">
+              <option value="planned" data-i18n="statusPlanned">برنامه‌ریزی شده</option>
+              <option value="done" data-i18n="statusDone">انجام شد</option>
+              <option value="cancelled" data-i18n="statusCancelled">لغو شد</option>
+            </select>
+          </label>
+          <label>
+            <span data-i18n="appointmentTitle">عنوان / دلیل مراجعه</span>
+            <input id="aTitle" type="text" />
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="btnSaveAppointment" data-i18n="saveAppointment">ذخیره نوبت</button>
+          <button type="button" class="btn" id="btnCancelAppointmentEdit" data-i18n="cancel">انصراف</button>
+        </div>
+      </form>
+
+      <div id="appointmentList" class="list"></div>
+      <p id="noAppointments" class="empty card" data-i18n="noUpcomingAppointments" hidden>نوبت آینده‌ای ثبت نشده است.</p>
+    </section>
+
+    <!-- ===== Templates ===== -->
+    <section class="view" id="view-templates" aria-labelledby="templatesTitle">
+      <div class="section-head"><h2 id="templatesTitle" data-i18n="navTemplates">قالب‌های مراقبت</h2></div>
+      <p class="hint card" data-i18n="templatesHint">قالب‌ها متن‌های آماده برای مراقبت پس از درمان، آمادگی پیش از ویزیت و پیگیری هستند.</p>
+      <div id="templateList" class="list"></div>
+      <p id="noTemplates" class="empty card" data-i18n="noTemplates" hidden>قالبی ثبت نشده است.</p>
+      <form id="templateForm" class="card form-card">
+        <h3 data-i18n="addTemplate">افزودن قالب</h3>
+        <label><span data-i18n="templateTitle">عنوان قالب</span><input id="tplTitle" type="text" required /></label>
+        <label><span data-i18n="templateBody">متن قالب</span><textarea id="tplBody" rows="3" required></textarea></label>
+        <button type="submit" class="btn btn-primary" data-i18n="addTemplate">افزودن قالب</button>
+      </form>
+    </section>
+
+    <!-- ===== Settings ===== -->
+    <section class="view" id="view-settings" aria-labelledby="settingsTitle">
+      <div class="section-head"><h2 id="settingsTitle" data-i18n="navSettings">تنظیمات</h2></div>
+      <form id="settingsForm" class="card form-card">
+        <label>
+          <span data-i18n="language">زبان رابط کاربری</span>
+          <select id="sLocale">
+            <option value="fa" data-i18n="languageFa">فارسی (پیش‌فرض)</option>
+            <option value="en" data-i18n="languageEn">English</option>
+          </select>
+        </label>
+        <label>
+          <span data-i18n="clinicName">نام کلینیک / پزشک (تنظیم محلی)</span>
+          <input id="sClinic" type="text" />
+        </label>
+        <label>
+          <span data-i18n="subscription">اشتراک</span>
+          <select id="sPlan">
+            <option value="none" data-i18n="planNone">بدون طرح (نمایشی)</option>
+            <option value="monthly" data-i18n="planMonthly">طرح ماهانه — نمایشی</option>
+            <option value="annual" data-i18n="planAnnual">طرح سالانه — نمایشی</option>
+          </select>
+          <small data-i18n="subscriptionPrototype">وضعیت اشتراک فعلاً فقط یک ترجیح محلی نمایشی است؛ پرداخت واقعی پیاده‌سازی نشده است.</small>
+        </label>
+        <button type="submit" class="btn btn-primary" data-i18n="saveSettings">ذخیره تنظیمات</button>
+      </form>
+
+      <div class="card">
+        <h3 data-i18n="rolesTitle">نقش‌های آینده (هنوز اعمال نمی‌شوند)</h3>
+        <p data-i18n="rolesBody">پزشک، مدیر، پذیرش و دستیار در فاز بعد با حساب کاربری فردی و مجوزهای سمت سرور فعال می‌شوند. در این نمونه اولیه هیچ نقشی اعمال نمی‌شود.</p>
+        <ul class="role-list bidi" dir="ltr">
+          <li><b>doctor</b> — clinical records, own appointments</li>
+          <li><b>administrator</b> — clinic settings, members, billing</li>
+          <li><b>receptionist</b> — patients, daily schedule, appointments</li>
+          <li><b>assistant</b> — limited, doctor-assigned access</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="testData">داده تستی</h3>
+        <div class="row-actions">
+          <button type="button" class="btn" id="btnSeed" data-i18n="loadTestData">بارگذاری داده تستی</button>
+          <button type="button" class="btn btn-danger" id="btnClear" data-i18n="clearAllData">پاک‌کردن همه داده‌های محلی مرورگر</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap app-footer">
+    <p data-i18n="footerPrototype">اینترمد — نمونه اولیه با ذخیره‌سازی محلی مرورگر؛ داده واقعی بیمار در آن وارد نکنید.</p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/core.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

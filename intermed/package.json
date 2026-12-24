@@ -1,0 +1,16 @@
+{
+  "name": "intermed",
+  "version": "0.1.0",
+  "private": true,
+  "description": "INTERMED — Persian-first healthcare CRM prototype (patients, daily reception schedule, appointments). Browser-local prototype storage; not secure auth or real billing.",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/smoke.test.mjs",
+    "check": "node --check server.js && node --check js/core.js && node --check js/i18n.js && node --check js/store.js && node --check js/app.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

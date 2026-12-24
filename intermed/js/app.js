@@ -135,7 +135,8 @@
         '<div class="patient-top"><div class="thumb">' + (latestPhoto ? '<img class="thumb-img" alt="" src="' + esc(latestPhoto) + '">' : '<span aria-hidden="true">♙</span>') + '</div>' +
         '<div><h3>' + esc(p.name) + '</h3><small class="bidi" dir="ltr">' + esc(p.code || '') + '</small></div></div>' +
         '<div class="badges-row">' +
-        (p.procedures || []).map(function (x) { return '<span class="pill">' + esc(x) + '</span>'; }).join('') +
+        (p.procedures || []).slice(0, 2).map(function (x) { return '<span class="pill">' + esc(x) + '</span>'; }).join('') +
+        ((p.procedures || []).length > 2 ? '<span class="pill">+' + esc(fmtNum(p.procedures.length - 2)) + '</span>' : '') +
         (p.stage ? '<span class="pill">' + esc(stageText(p.stage)) + '</span>' : '') +
         '<span class="pill ' + ((p.consent && p.consent.given) ? 'pill-done' : 'pill-rose') + '">' + esc((p.consent && p.consent.given) ? t('consentGiven') : t('consentNotGiven')) + '</span></div>' +
         '<p class="meta"><span class="bidi" dir="ltr">' + esc(p.phone || '') + '</span>' +

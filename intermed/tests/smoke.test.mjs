@@ -142,19 +142,23 @@ test('Aurora-ported fields, filters, assistant, reminder and photo compare', () 
   assert.ok(fe.includes('3001') && fe.includes('8080'));
 });
 
-test('Aurora shell design (topbar, sidebar workspace, hero panels, bottom mobile nav)', () => {
+test('v3 workspace design: Persian sans typography, sidebar, compact intros, 5-item mobile bar', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const css = fs.readFileSync(path.join(root, 'css/styles.css'), 'utf8');
-  // Aurora layout landmarks, translated to INTERMED/RTL.
-  for (const token of ['class="topbar"', 'id="identity"', 'class="layout"', 'class="sidebar"', 'nav-title', 'aside-foot', 'class="content"', 'view-intro', 'patient-grid']) {
-    assert.ok(html.includes(token), `missing Aurora shell token: ${token}`);
+  for (const token of ['class="topbar"', 'id="identity"', 'class="layout"', 'class="sidebar"', 'nav-title', 'aside-foot', 'class="content"', 'view-intro', 'patient-grid', 'mobile-quick']) {
+    assert.ok(html.includes(token), `missing design token: ${token}`);
   }
-  assert.ok(!html.includes('app-header'), 'old invented teal header must be gone');
-  // Aurora palette/type/layout tokens from app/styles/shell.css.
-  for (const token of ['#FAF8F6', '#185f53', '#e2e9e3', '#e6f0eb', '#e9f3ed', 'Georgia', 'grid-template-columns: 216px', 'repeat(7, minmax(0, 1fr))', 'position: fixed', 'linear-gradient(115deg, #e5efe8']) {
-    assert.ok(css.includes(token), `missing Aurora CSS token: ${token}`);
+  assert.ok(!html.includes('app-header'), 'old header must be gone');
+  // Typography: one Persian sans stack — no serif heading mismatch.
+  assert.ok(css.includes('Vazirmatn'), 'Persian sans stack missing');
+  assert.ok(!css.includes('Georgia'), 'serif headings were part of the awful v2');
+  // Palette/layout tokens of v3.
+  for (const token of ['#0e7569', '#f6f7f6', '#e7f2ef', 'grid-template-columns: 228px', 'repeat(5, minmax(0, 1fr))', '.nav-btn.nav-extra', '.mobile-quick { display: block; }']) {
+    assert.ok(css.includes(token), `missing v3 CSS token: ${token}`);
   }
-  // Aurora patient cards: latest-photo thumb + badges are rendered by app.js.
+  // Compact intros (hairline), not giant gradient panels.
+  assert.ok(css.includes('.view-intro') && css.includes('border-bottom: 1px solid var(--line)'));
+  assert.ok(!css.includes('115deg, #e5efe8'), 'v2 gradient hero must be gone');
   const appJs = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
   assert.ok(appJs.includes('patient-card') && appJs.includes('thumb-img') && appJs.includes('badges-row'));
 });

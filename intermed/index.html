@@ -29,8 +29,8 @@
         <button type="button" class="nav-btn" data-view-btn="patients" role="tab"><b aria-hidden="true">♙</b><span data-i18n="navPatients">بیماران</span></button>
         <button type="button" class="nav-btn" data-view-btn="daily" role="tab"><b aria-hidden="true">▦</b><span data-i18n="navDaily">پذیرش امروز</span></button>
         <button type="button" class="nav-btn" data-view-btn="appointments" role="tab"><b aria-hidden="true">◷</b><span data-i18n="navAppointments">نوبت‌ها</span></button>
-        <button type="button" class="nav-btn" data-view-btn="assistant" role="tab"><b aria-hidden="true">✧</b><span data-i18n="navAssistant">دستیار جست‌وجو</span></button>
-        <button type="button" class="nav-btn" data-view-btn="templates" role="tab"><b aria-hidden="true">▤</b><span data-i18n="navTemplates">قالب‌های آماده</span></button>
+        <button type="button" class="nav-btn nav-extra" data-view-btn="assistant" role="tab"><b aria-hidden="true">✧</b><span data-i18n="navAssistant">دستیار جست‌وجو</span></button>
+        <button type="button" class="nav-btn nav-extra" data-view-btn="templates" role="tab"><b aria-hidden="true">▤</b><span data-i18n="navTemplates">قالب‌های آماده</span></button>
         <button type="button" class="nav-btn" data-view-btn="settings" role="tab"><b aria-hidden="true">◎</b><span data-i18n="navSettings">تنظیمات</span></button>
       </nav>
       <div class="aside-foot"><i aria-hidden="true"></i><span data-i18n="localWorkspace">فضای کاری محلی</span></div>
@@ -532,6 +532,13 @@
         <small class="hint" data-i18n="cloudAiNote">کلید Groq فقط روی سرور و از متغیر محیطی GROQ_API_KEY خوانده می‌شود و در مرورگر ذخیره نمی‌شود.</small>
         <button type="submit" class="btn btn-primary" data-i18n="saveSettings">ذخیره تنظیمات</button>
       </form>
+
+      <div class="card mobile-quick">
+        <div class="row-actions">
+          <button type="button" class="btn" data-goto="assistant">💬 <span data-i18n="navAssistant">دستیار جست‌وجو</span></button>
+          <button type="button" class="btn" data-goto="templates">▤ <span data-i18n="navTemplates">قالب‌های آماده</span></button>
+        </div>
+      </div>
 
       <div class="card">
         <h3 data-i18n="rolesTitle">سطوح دسترسی در فاز بعد</h3>

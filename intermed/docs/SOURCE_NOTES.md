@@ -46,11 +46,14 @@ page, Jalali display, tests):
   Persian or English) and reminder drafting, with optional cloud answers via
   the server (`/api/ai/chat`, key from server env only).
 - **PWA shell**: adapted manifest (INTERMED, fa/RTL), service worker, icons.
-- **Visual design**: Aurora's shell (`app/styles/shell.css`) adopted as the
-  INTERMED design system — warm `#FAF8F6` background, white topbar with
-  ✧ brand mark, 216px sidebar workspace, light gradient hero panels,
-  Georgia serif headings, ghost badges, 44px controls, and the fixed
-  bottom icon nav on mobile — mirrored for RTL/Persian.
+- **Visual design**: Aurora's shell structure (`app/styles/shell.css`)
+  adapted — not copied literally — for Persian: white topbar with ✧ brand
+  mark, sidebar workspace on desktop, compact title intros, soft badges,
+  44px controls, fixed bottom nav on mobile. A literal Aurora clone
+  (Georgia serif headings, giant gradient hero panels, 7-item mobile bar)
+  was tried and rejected after user feedback; v3 uses a single Persian sans
+  stack, calm teal-on-neutral palette, hairline intros, and a 5-item mobile
+  bar (assistant/templates live in Settings quick links on small screens).
 - **Optional backend** (`server/whatsapp.mjs`, Baileys + Groq, from Aurora,
   plus a cleaned-up `server/frontend.mjs` static+proxy server on :8080):
   not started by the default `npm start`; requires `npm install`, a real

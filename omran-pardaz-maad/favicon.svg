@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="عمران پرداز ماد">
+  <rect width="64" height="64" rx="12" fill="#1c1f24"/>
+  <path d="M8 40h48" stroke="#f0c014" stroke-width="4" stroke-linecap="round"/>
+  <path d="M14 40V28l18-12 18 12v12" fill="none" stroke="#f4f1ea" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M26 40V30h12v10" fill="#e87722"/>
+</svg>

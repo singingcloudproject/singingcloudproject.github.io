@@ -1,0 +1,5 @@
+Omran Pardaz Maad — static build
+Open index.html from any static host. No backend required.
+Project images present: 22
+Videos present: 2
+Edit site-config.js to replace placeholder contact details.
